@@ -1,0 +1,27 @@
+{
+  "models": {
+    "text": {
+      "file": "embeddinggemma-2-text-270m.litertlm",
+      "sha256": "2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb"
+    },
+    "vision": {
+      "file": "embeddinggemma-2-text-vision-440m.litertlm",
+      "sha256": "92dcbea108899e5d6e30d919b0744f90d9967e80c67a4ab5503ac16d54f62eb0"
+    },
+    "audio": {
+      "file": "embeddinggemma-2-740m.litertlm",
+      "sha256": "e7a8a2204b91e0f96e92960e84a09a89212e1633dcb7575a9bf3378b4df77f4c"
+    }
+  },
+  "cpuReference": {
+    "wheelSha256": {
+      "windows-x64": "86cb8180e38740a63fb7a1ea88f51012f924fbf51da3fa52338f01542fa3e966"
+    }
+  },
+  "directAbiProbe": {
+    "windows-x64": {
+      "sha256": "d4a3d9796812a7cbb669b913f7ef95a17f3ef80b7429eb2a263e9b7e5b1fa6b2",
+      "member": "litert_lm/litert-lm.dll"
+    }
+  }
+}
