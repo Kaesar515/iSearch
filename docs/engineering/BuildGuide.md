@@ -29,10 +29,16 @@ python tool/stage_vulkan_runtime.py --help
 
 ## Troubleshooting
 
+If you skipped the shared service during RC-02 setup, use Settings → Advanced to install it. An old index may still show results while updates are unavailable.
+
 - If a verified download fails, check access to the named host. Keep checksum verification enabled.
 - If a test skips an optional device or model, record the skip separately.
 - To measure filename lookup, run `dart run tool/benchmark_lookup.dart 100000`. Compare with [the measurement notes](../evaluation/Results.md).
 - To report a problem, include app version, device and steps using sample files. Remove personal paths, document text and sharing credentials.
+
+## Processing devices
+
+The published RC-02 Full installer includes CPU inference. Developers can separately stage [NVIDIA CUDA](../../desktop/tool/stage_cuda_runtime.py) or [Vulkan](../../desktop/tool/stage_vulkan_runtime.py) for text embedding. Automatic selection can fall back to another backend. A GPU option does not imply every task runs there. Filename lookup, permissions and database access remain separate. Check diagnostics for the actual processing device.
 
 ## Windows installer
 
