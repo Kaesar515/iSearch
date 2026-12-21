@@ -20,9 +20,20 @@ Try **database normalization**. A filename can appear first, followed by passage
 - **You remember an idea.** Smart search uses local AI (EmbeddingGemma 2) to compare your description with prepared content. Try `reducing duplicate data` for a lesson on normalization. The app returns files and evidence you can inspect.
 - **You remember the topic in another language.** We tested English, German and Arabic, including queries in a different language from the document. See the [language tests and misses](docs/evaluation/Results.md#searching-across-languages).
 
-**How fast?** In a repeated test on 100,000 synthetic records, the filename engine returned leading matches in 6.9 ms at the 95th percentile. This measures lookup after indexing. In a separate [1,000-file lookup test](docs/evaluation/Results.md#indexed-lookup-on-windows), median filename lookup took 1.99 ms in iSearch and 7.98 ms through the Windows Search API. Explorer and PyCharm screen timings remain unmeasured. [How to compare fairly](docs/evaluation/Methodology.md#comparing-search-tools)
+## iSearch vs. Windows Search
 
-**Where it struggles.** In a historical test with 30 book questions, the correct book appeared in the first three results 24 times. The correct book with the right page appeared only 13 times. [Why the page can be wrong](docs/evaluation/Results.md#why-the-page-can-be-wrong)
+Both engines found the correct file **60 out of 60 times** in the same folder of 1,000 generated text files. Each search targeted a different name or word. Lower times are better.
+
+| Search task | iSearch median | Windows Search median | iSearch speedup | Correct per engine |
+|---|---:|---:|---:|---:|
+| Find a file by its full name | **1.99 ms** | 7.98 ms | **4.0×** | 30/30 |
+| Find a unique word inside a file | **0.59 ms** | 7.98 ms | **13.6×** | 30/30 |
+
+We timed warm lookups after indexing. iSearch queried a local SQLite index directly. Windows Search used its system catalog through the Windows Search API. These figures exclude screen rendering and AI search. Ratios use unrounded timings. [Test setup and 95th percentile results](docs/evaluation/Results.md#indexed-lookup-on-windows)
+
+## Finding the right page
+
+In a historical test with 30 book questions, the correct book appeared in the first three results 24 times. The correct book with the right page appeared only 13 times. [Why the page can be wrong](docs/evaluation/Results.md#why-the-page-can-be-wrong)
 
 ## Getting started
 
