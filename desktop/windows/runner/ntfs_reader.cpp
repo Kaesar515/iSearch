@@ -830,7 +830,8 @@ bool KnownService(SC_HANDLE service, const std::wstring& command) {
   std::vector<BYTE> buffer(required);
   auto* config = reinterpret_cast<QUERY_SERVICE_CONFIGW*>(buffer.data());
   return QueryServiceConfigW(service, config, required, &required) &&
-      command == config->lpBinaryPathName && config->dwServiceType == SERVICE_WIN32_OWN_PROCESS;
+      command == config->lpBinaryPathName && config->dwServiceType == SERVICE_WIN32_OWN_PROCESS &&
+      config->lpServiceStartName && _wcsicmp(config->lpServiceStartName, L"LocalSystem") == 0;
 }
 
 bool StopRegisteredService(SC_HANDLE service) {
@@ -867,6 +868,28 @@ bool CopyReader(const wchar_t* executable, const std::wstring& target,
   return copied;
 }
 
+bool StartInstalledReader(SC_HANDLE service) {
+  if (!StartServiceW(service, 0, nullptr)) {
+    const auto error = GetLastError();
+    if (error == ERROR_SERVICE_DISABLED) {
+      if (!ChangeServiceConfigW(service, SERVICE_NO_CHANGE, SERVICE_DEMAND_START,
+              SERVICE_NO_CHANGE, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr) ||
+          !StartServiceW(service, 0, nullptr)) return false;
+    } else if (error != ERROR_SERVICE_ALREADY_RUNNING) {
+      return false;
+    }
+  }
+  SERVICE_STATUS status{};
+  const auto deadline = GetTickCount64() + 15000;
+  while (QueryServiceStatus(service, &status)) {
+    if (status.dwCurrentState == SERVICE_RUNNING) return true;
+    if (status.dwCurrentState != SERVICE_START_PENDING || GetTickCount64() >= deadline)
+      return false;
+    Sleep(100);
+  }
+  return false;
+}
+
 bool InstallService() {
   wchar_t executable[32768] = {};
   const auto length = GetModuleFileNameW(nullptr, executable, static_cast<DWORD>(std::size(executable)));
@@ -878,7 +901,7 @@ bool InstallService() {
   ScHandle manager(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT | SC_MANAGER_CREATE_SERVICE));
   if (!manager.value) return false;
   ScHandle existing(OpenServiceW(manager.value, kService,
-      SERVICE_QUERY_CONFIG | SERVICE_QUERY_STATUS | SERVICE_STOP));
+      SERVICE_QUERY_CONFIG | SERVICE_QUERY_STATUS | SERVICE_STOP | SERVICE_START | SERVICE_CHANGE_CONFIG));
   if (existing.value ? !KnownService(existing.value, command)
                      : GetLastError() != ERROR_SERVICE_DOES_NOT_EXIST) return false;
 
@@ -903,7 +926,7 @@ bool InstallService() {
         MoveFileExW(stage.c_str(), target.c_str(),
                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
     if (!updated) DeleteFileW(stage.c_str());
-    return updated;
+    return updated && StartInstalledReader(existing.value);
   }
   // A pre-existing path without an installed service is left untouched.
   if (!CreateDirectoryW(folder.c_str(), &attributes)) {
@@ -914,7 +937,7 @@ bool InstallService() {
   LocalFree(security);
   if (copied) {
     ScHandle service(CreateServiceW(manager.value, kService, L"Intelligent Local Search Index",
-        SERVICE_CHANGE_CONFIG | WRITE_DAC | DELETE, SERVICE_WIN32_OWN_PROCESS,
+        SERVICE_CHANGE_CONFIG | SERVICE_START | SERVICE_QUERY_STATUS | WRITE_DAC | DELETE, SERVICE_WIN32_OWN_PROCESS,
         SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL, command.c_str(),
         nullptr, nullptr, nullptr, nullptr, nullptr));
     if (service.value && ConvertStringSecurityDescriptorToSecurityDescriptorW(
@@ -922,7 +945,7 @@ bool InstallService() {
           SDDL_REVISION_1, &security, nullptr)) {
       const BOOL access = SetServiceObjectSecurity(service.value, DACL_SECURITY_INFORMATION, security);
       LocalFree(security);
-      if (access) return true;
+      if (access) return StartInstalledReader(service.value);
     }
     if (service.value) DeleteService(service.value);
   }

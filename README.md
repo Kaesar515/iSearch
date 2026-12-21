@@ -12,7 +12,7 @@ Try **database normalization**. A filename can appear first, followed by passage
 | Words | A name or words inside an indexed document |
 | Smart search | The idea, scene or sound, when local models are available |
 
-**Windows x64 preview · 1.3.0-rc.2** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.2) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
+**Windows x64 preview · 1.3.0-rc.3** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.3) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
 
 ## Where iSearch helps
 
@@ -20,13 +20,15 @@ Try **database normalization**. A filename can appear first, followed by passage
 - **You remember an idea.** Smart search uses local AI (EmbeddingGemma 2) to compare your description with prepared content. Try `reducing duplicate data` for a lesson on normalization. The app returns files and evidence you can inspect.
 - **You remember the topic in another language.** We tested English, German and Arabic, including queries in a different language from the document. See the [language tests and misses](docs/evaluation/Results.md#searching-across-languages).
 
-**How fast?** In a repeated test on 100,000 synthetic records, the filename engine returned leading matches in 6.9 ms at the 95th percentile. This measures lookup after indexing. We have no matched timing against File Explorer or PyCharm. [How to compare fairly](docs/evaluation/Methodology.md#comparing-search-tools)
+**How fast?** In a repeated test on 100,000 synthetic records, the filename engine returned leading matches in 6.9 ms at the 95th percentile. This measures lookup after indexing. In a separate [1,000-file lookup test](docs/evaluation/Results.md#indexed-lookup-on-windows), median filename lookup took 1.99 ms in iSearch and 7.98 ms through the Windows Search API. Explorer and PyCharm screen timings remain unmeasured. [How to compare fairly](docs/evaluation/Methodology.md#comparing-search-tools)
 
 **Where it struggles.** In a historical test with 30 book questions, the correct book appeared in the first three results 24 times. The correct book with the right page appeared only 13 times. [Why the page can be wrong](docs/evaluation/Results.md#why-the-page-can-be-wrong)
 
 ## Getting started
 
-For the **RC-02 Windows installer**, leave the iSearch service selected. It reads NTFS metadata for the first scan and subsequent updates. If you skipped it, open **Settings → Advanced** to set it up. Choose Full for local AI. This installer uses CPU models. The source also has optional CUDA and Vulkan paths for compatible hardware. [Hardware details](docs/engineering/BuildGuide.md#processing-devices)
+**RC-03 Windows installer.** Close earlier copies first. Setup requires administrator permission to install or update the shared NTFS service. The service reads file metadata and stays installed after uninstall. This preview is unsigned.
+
+Choose **Full** for local AI with CPU support and Vulkan acceleration for text embeddings on compatible GPUs. Settings → Performance shows which processor handled the work. **Compact** installs filename search only. CUDA is available separately for developer builds. [Hardware details](docs/engineering/BuildGuide.md#processing-devices)
 
 1. Choose drives or folders. Exclude anything you want to keep out of search.
 2. Start with names. Preparing document and media contents takes longer. You can choose a smaller set for this step.

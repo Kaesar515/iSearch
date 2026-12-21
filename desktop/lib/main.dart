@@ -1356,7 +1356,7 @@ class _SearchWindowState extends State<SearchWindow> {
     if (!mounted) return;
     final coverage = _coverage;
     final diagnostics = const JsonEncoder.withIndent('  ').convert({
-      'version': '1.3.0-rc.2+40',
+      'version': '1.3.0-rc.3+41',
       'lastMeaningRetrieval': _lastRetrieval,
       'firstResultsMs': _firstResultsMs,
       'searchDurationMs': _milliseconds,
@@ -2018,7 +2018,7 @@ class _SearchWindowState extends State<SearchWindow> {
             const ListTile(
               title: Text('Smart search'),
               subtitle: Text(
-                'Find names, words and related content when available. Words skips meaning search. Filename searches only names, including some spelling variations.',
+                'Use Filename for part of a name or a spelling variation. Use Words for a term inside indexed text. Use Smart search for names, words and ideas such as a castle beside a river. Meaning matches need prepared content.',
               ),
             ),
             SwitchListTile(
@@ -2240,7 +2240,7 @@ class _SearchWindowState extends State<SearchWindow> {
         ),
         _ => const ListTile(
           leading: Icon(Icons.layers_outlined),
-          title: Text('iSearch  1.3.0-rc.2'),
+          title: Text('iSearch  1.3.0-rc.3'),
           subtitle: Text(
             'Windows preview · Local search with EmbeddingGemma 2\nMeaning search may miss relevant pages. Video and sound use samples.',
           ),
@@ -2625,6 +2625,7 @@ class _SearchWindowState extends State<SearchWindow> {
           ListTile(
             title: const Text('AI processor'),
             subtitle: Text(
+              'Choose a preferred device. Actual use depends on installed models and drivers.\n'
               '${status.cpuPassages + status.gpuPassages == 0 ? 'Document embeddings · waiting for work' : 'Last used for documents · ${status.activeProcessor}'}'
               '${status.visualProcessor == null ? '' : '\nPhoto and video frames · ${status.visualProcessor}'}'
               '${status.videoDecoder == null ? '' : '\nVideo decoding · ${status.videoDecoder}'}'

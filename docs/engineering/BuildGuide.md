@@ -38,16 +38,24 @@ If you skipped the shared service during RC-02 setup, use Settings → Advanced 
 
 ## Processing devices
 
-The published RC-02 Full installer includes CPU inference. Developers can separately stage [NVIDIA CUDA](../../desktop/tool/stage_cuda_runtime.py) or [Vulkan](../../desktop/tool/stage_vulkan_runtime.py) for text embedding. Automatic selection can fall back to another backend. A GPU option does not imply every task runs there. Filename lookup, permissions and database access remain separate. Check diagnostics for the actual processing device.
+The RC-03 Full installer includes CPU inference and Vulkan text acceleration. Developers can separately stage [NVIDIA CUDA](../../desktop/tool/stage_cuda_runtime.py) or [Vulkan](../../desktop/tool/stage_vulkan_runtime.py) for text embedding. Automatic selection can fall back to another backend. A GPU option does not imply every task runs there. Filename lookup, permissions and database access remain separate. Check diagnostics for the actual processing device.
 
 ## Windows installer
 
-The [preview](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.2) is unsigned. Check the SHA-256 on the release page before running it. Full setup includes local CPU models and shared FFmpeg libraries. Compact setup installs the filename app. Neither includes separate CUDA or Vulkan packages. Setup requests administrator permission for Program Files and offers to install the shared NTFS service. Close older app instances first.
+The [preview](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.3) is unsigned. Check the SHA-256 on the release page before running it. Full setup includes local CPU models and shared FFmpeg libraries. Compact setup installs the filename app. Both require the shared NTFS service and administrator permission. CUDA is excluded from this installer. Close older app instances first.
 
 The app uses the normal Windows user profile. Data from a development launcher with an alternate profile does not automatically appear. Uninstall retains indexes and the shared service. To remove the service, use Settings → Advanced before uninstalling, only if no other installation needs it.
+
+### RC-03 source build
+
+Full and Compact require the shared NTFS service. Setup checks the registered path, process type and account before updating a known service. It starts the helper and waits for a running state before copying the app. Failure blocks setup. Close running copies and retry. A shared service update can remain after a later cancellation or installation failure. User indexes remain in the user profile.
 
 To build the [installer](../../installer/windows.iss), prepare a clean staging directory with core and contents subdirectories. Put the compiled runner, helpers, Flutter data, required runtime DLLs and notices in core. Put verified LiteRT, PDFium, media, model files and their notices in contents, preserving paths relative to the app. Leave out development launchers, caches, symbols and build metadata. Run Inno Setup 6.7.4 from the repository root with the staging directory supplied as an absolute path.
 
 ```powershell
 ISCC.exe /DBundle=C:\staging installer\windows.iss
 ```
+
+For the GPU variant, copy core and contents into a merged `check` folder next to them. Run `python desktop/tool/stage_vulkan_runtime.py --assets <verified-assets> --bundle <check> --model <pinned-gguf>` and add `/DWithVulkan` to ISCC. This includes the Vulkan worker, model and notices. CUDA stays separate. Check redistribution terms before distributing any new runtime.
+
+To smoke test a merged folder set `ILS_VERIFY_RELEASE_DIR` to its absolute path, `ILS_VERIFY_SKIP_LIVE_SERVICE=1` and `ILS_VERIFY_PROCESSOR` to `cpu`, `vulkan` or `cuda`. Run `python desktop/tool/verify_package.py`. For a fallback test use a disposable Vulkan-only copy without ggml-vulkan.dll, set the processor to `auto` and set `ILS_VERIFY_EXPECT_CPU=1`. This checks vector creation. Test service installation and rollback separately on an isolated Windows machine.

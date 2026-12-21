@@ -14,6 +14,23 @@ These are historical development measurements. They do not predict success for e
 
 **Speed.** A Windows filename benchmark on 100,000 synthetic records with three hits measured 6.9 ms to leading results and 60.4 ms to completion at the 95th percentile over 30 warm samples per path. These measure backend lookup. They exclude UI rendering and model startup.
 
+## Indexed lookup on Windows
+
+How quickly can an already open index return one known file? Both engines found the single expected result in every measured trial. Lower times are better.
+
+| Task | Engine | Correct | Median | 95th percentile |
+|---|---|---:|---:|---:|
+| Full filename | iSearch | 30/30 | 1.99 ms | 2.73 ms |
+| Full filename | Windows Search | 30/30 | 7.98 ms | 8.89 ms |
+| Unique word | iSearch | 30/30 | 0.59 ms | 0.99 ms |
+| Unique word | Windows Search | 30/30 | 7.98 ms | 9.77 ms |
+
+We generated 1,000 local text files numbered 0001 through 1000. Each file such as `sample0001.txt` held one line such as `benchmark marker0001`. Both indexes covered the folder. For each task we queried IDs 1 + 31 × i for i from 0 to 31, discarded two warmups and took sorted readings 15 and 29. Each query used a different target.
+
+Windows ran first. PowerShell timed ADO Execute through GetRows on SYSTEMINDEX scoped to the folder, using System.FileName equality or CONTAINS on System.Search.Contents. Dart timed MetadataSession.search or ContentIndex.search with no query vector, through the single returned path. We seeded one passage per file directly with a placeholder vector and accepted all synthetic files as current. This bypasses extraction, live file validation and embedding. Windows used its system catalog and provider. iSearch used isolated SQLite indexes in process. Provider overhead and catalog size can affect this difference.
+
+These timings cover warm lookup only. They cannot establish how fast File Explorer or PyCharm displays results. A separate comparison would need visible timings, alternating order and both first and repeat searches. We tested meaning search independently because these literal queries do not measure it.
+
 ## Searching across languages
 
 A historical CPU test used a generated library of 24 documents and the local assistant interface. Each question needed both the correct file and the designated page or text range. The same 23 questions succeeded at rank one and within three.

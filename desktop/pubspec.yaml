@@ -1,7 +1,7 @@
 name: intelligent_local_search
 description: "Local desktop search across authorized files."
 publish_to: 'none'
-version: 1.3.0-rc.2+40
+version: 1.3.0-rc.3+41
 
 environment:
   sdk: ^3.12.0

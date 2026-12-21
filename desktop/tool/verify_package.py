@@ -184,10 +184,16 @@ def main():
             consented_profile = workspace / "consented-profile"
             consented_db = seed(consented_profile, consented_root, volume.value, version=2)
             content_db = consented_db.with_name("content.sqlite")
+            backend = os.environ.get("ILS_VERIFY_PROCESSOR", "cuda" if os.environ.get("ILS_VERIFY_CUDA") == "1" else "auto")
+            if backend not in ("auto", "cpu", "cuda", "vulkan"):
+                raise ValueError("Invalid ILS_VERIFY_PROCESSOR")
+            accelerated = backend in ("cuda", "vulkan")
+            if accelerated and not (RELEASE / backend / "llama-server.exe").is_file():
+                raise RuntimeError(f"Missing {backend} runtime")
             process = launch(consented_profile)
             try:
                 wait_for(process, consented_db, migrated_name_index)
-                if os.environ.get("ILS_VERIFY_CUDA") == "1":
+                if accelerated:
                     wait_for(process, content_db, lambda db: db.execute(
                         "SELECT 1 FROM options WHERE name='cuda-profile'"
                     ).fetchone() == (1,))
@@ -196,21 +202,23 @@ def main():
             with closing(open_database(consented_db)) as db, db:
                 # Set the first-launch scope choice through its persisted state.
                 db.execute("UPDATE content_catalog SET enabled = 1")
-            cuda = os.environ.get("ILS_VERIFY_CUDA") == "1"
-            if cuda:
+            if backend != "auto":
                 with closing(open_database(content_db)) as db, db:
-                    db.execute("INSERT OR REPLACE INTO options VALUES ('processor','cuda')")
-            vector_column = "cuda_ready" if cuda else "vector_ready"
+                    db.execute("INSERT OR REPLACE INTO options VALUES ('processor',?)", (backend,))
+            vector_column = "cuda_ready" if accelerated else "vector_ready"
+            ready = f"p.{vector_column} = 1"
+            if backend == "auto" and os.environ.get("ILS_VERIFY_EXPECT_CPU") != "1":
+                ready = "(p.vector_ready = 1 OR p.cuda_ready = 1)"
             process = launch(consented_profile)
             try:
                 wait_for(process, content_db, lambda db: db.execute(
                     "SELECT p.body FROM passage p JOIN document d ON d.id = p.document_id "
-                    f"WHERE d.path = ? AND p.{vector_column} = 1",
+                    f"WHERE d.path = ? AND {ready}",
                     (str(consented_root / "saved.txt"),),
                 ).fetchone() == ("synthetic",), timeout=45)
             finally:
                 stop(process)
-            mode = " with CUDA" if cuda else ""
+            mode = f" with {backend}"
             print(f"Packaged content worker started from saved consent and embedded an approved file{mode}.")
         if os.environ.get("ILS_VERIFY_SKIP_LIVE_SERVICE") == "1":
             print("Live service check skipped to avoid competing with the running owner app.")
