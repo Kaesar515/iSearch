@@ -33,3 +33,15 @@ python tool/stage_vulkan_runtime.py --help
 - If a test skips an optional device or model, record the skip separately.
 - To measure filename lookup, run `dart run tool/benchmark_lookup.dart 100000`. Compare with [the measurement notes](../evaluation/Results.md).
 - To report a problem, include app version, device and steps using sample files. Remove personal paths, document text and sharing credentials.
+
+## Windows installer
+
+The [preview](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.2) is unsigned. Check the SHA-256 on the release page before running it. Full setup includes local CPU models and shared FFmpeg libraries. Compact setup installs the filename app. Neither includes separate CUDA or Vulkan packages. Setup requests administrator permission for Program Files and offers to install the shared NTFS service. Close older app instances first.
+
+The app uses the normal Windows user profile. Data from a development launcher with an alternate profile does not automatically appear. Uninstall retains indexes and the shared service. To remove the service, use Settings → Advanced before uninstalling, only if no other installation needs it.
+
+To build the [installer](../../installer/windows.iss), prepare a clean staging directory with core and contents subdirectories. Put the compiled runner, helpers, Flutter data, required runtime DLLs and notices in core. Put verified LiteRT, PDFium, media, model files and their notices in contents, preserving paths relative to the app. Leave out development launchers, caches, symbols and build metadata. Run Inno Setup 6.7.4 from the repository root with the staging directory supplied as an absolute path.
+
+```powershell
+ISCC.exe /DBundle=C:\staging installer\windows.iss
+```

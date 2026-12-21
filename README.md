@@ -1,3 +1,5 @@
+<img src="assets/layers.svg" width="88" alt="iSearch layers icon">
+
 # iSearch
 
 Find a file on your Windows PC even when you forget its name.
@@ -10,7 +12,7 @@ Try **database normalization**. A filename can appear first, followed by passage
 | Words | A name or words inside an indexed document |
 | Smart search | The idea, scene or sound, when local models are available |
 
-**Windows x64 source preview · 1.3.0-rc.2** · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
+**Windows x64 preview · 1.3.0-rc.2** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.2) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
 
 ## Getting started
 
