@@ -44,7 +44,7 @@ The RC-03 Full installer includes CPU inference and Vulkan text acceleration. De
 
 The [preview](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.3) is unsigned. Check the SHA-256 on the release page before running it. Full setup includes local CPU models and shared FFmpeg libraries. Compact setup installs the filename app. Both require the shared NTFS service and administrator permission. CUDA is excluded from this installer. Close older app instances first.
 
-The app uses the normal Windows user profile. Data from a development launcher with an alternate profile does not automatically appear. Uninstall retains indexes and the shared service. To remove the service, use Settings → Advanced before uninstalling, only if no other installation needs it.
+The app uses the normal Windows user profile. Data from a development launcher with an alternate profile does not automatically appear. RC-03 uninstall retains indexes and the shared service. To remove the service, use Settings → Advanced before uninstalling, only if no other installation needs it.
 
 ### RC-03 source build
 
@@ -59,3 +59,13 @@ ISCC.exe /DBundle=C:\staging installer\windows.iss
 For the GPU variant, copy core and contents into a merged `check` folder next to them. Run `python desktop/tool/stage_vulkan_runtime.py --assets <verified-assets> --bundle <check> --model <pinned-gguf>` and add `/DWithVulkan` to ISCC. This includes the Vulkan worker, model and notices. CUDA stays separate. Check redistribution terms before distributing any new runtime.
 
 To smoke test a merged folder set `ILS_VERIFY_RELEASE_DIR` to its absolute path, `ILS_VERIFY_SKIP_LIVE_SERVICE=1` and `ILS_VERIFY_PROCESSOR` to `cpu`, `vulkan` or `cuda`. Run `python desktop/tool/verify_package.py`. For a fallback test use a disposable Vulkan-only copy without ggml-vulkan.dll, set the processor to `auto` and set `ILS_VERIFY_EXPECT_CPU=1`. This checks vector creation. Test service installation and rollback separately on an isolated Windows machine.
+
+## RC-04 update and removal
+
+Install over the standard Program Files installation using the same AppId. Close all iSearch windows first. Setup checks the service account, command and type, stops a known service, and swaps the staged executable into place. It keeps a backup until the new service reaches Running. A failed start triggers a best-effort restore and restart. Setup does not invoke profile cleanup. A later installation failure can leave an updated shared service. A failed fresh install attempts to remove a newly created service.
+
+The uninstall confirmation covers all standard Windows accounts on this machine. Silent uninstallation has the same deletion scope without the interactive prompt. Use the installer directly for updates. Avoid uninstall-before-install deployment scripts.
+
+The helper verifies the service and compares its reader with the packaged executable before removal. A mismatch prevents cleanup. A missing service is tolerated. The [profile cleaner](../../desktop/windows/runner/profile_cleanup.h) only looks under registered standard profiles in AppData/Local/IntelligentLocalSearch. It recognizes SQLite schema markers, paired WAL headers, workspace settings, MCP descriptors and specific XNNPACK caches. Unknown files, custom roots, links, busy databases, recovery journals and unrecognized cache formats can leave residual data. It does not recursively delete profile directories or follow paths stored in the index. The uninstaller logs incomplete cleanup.
+
+Before publication, use a disposable Windows VM for an elevated fresh installation, an in-place update from RC-03, cancellation, disabled service repair, removal and reinstall. Include a second user. Check that the service starts, the index survives the update, cancellation preserves both, and confirmed removal clears recognized profiles while original files and unrelated sentinels keep their hashes. Check a mismatched reader refuses removal and that a failed update restores the previous helper. Do not use personal profiles for these tests.

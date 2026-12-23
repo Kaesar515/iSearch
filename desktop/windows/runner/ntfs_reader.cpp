@@ -16,6 +16,7 @@
 #include <sstream>
 #include <unordered_map>
 #include <vector>
+#include "profile_cleanup.h"
 
 namespace {
 
@@ -921,12 +922,38 @@ bool InstallService() {
     const bool copied = CopyReader(executable, stage, attributes);
     LocalFree(security);
     if (!copied) return false;
-    // Install the complete protected file at the registered path in one move.
-    const bool updated = StopRegisteredService(existing.value) &&
-        MoveFileExW(stage.c_str(), target.c_str(),
-                    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
-    if (!updated) DeleteFileW(stage.c_str());
-    return updated && StartInstalledReader(existing.value);
+    // Keep the previous reader until the replacement reports RUNNING.
+    const auto backup = stage + L".previous";
+    if (!StopRegisteredService(existing.value)) {
+      DeleteFileW(stage.c_str());
+      return false;
+    }
+    const auto flagsBefore = GetFileAttributesW(target.c_str());
+    const bool present = flagsBefore != INVALID_FILE_ATTRIBUTES;
+    if (present && ((flagsBefore & FILE_ATTRIBUTE_REPARSE_POINT) ||
+        GetFileAttributesW(backup.c_str()) != INVALID_FILE_ATTRIBUTES ||
+        GetLastError() != ERROR_FILE_NOT_FOUND)) {
+      DeleteFileW(stage.c_str());
+      return false;
+    }
+    const bool updated = present
+        ? ReplaceFileW(target.c_str(), stage.c_str(), backup.c_str(), 0, nullptr, nullptr)
+        : GetLastError() == ERROR_FILE_NOT_FOUND &&
+          MoveFileExW(stage.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH);
+    if (!updated) {
+      DeleteFileW(stage.c_str());
+      if (present && GetFileAttributesW(target.c_str()) == INVALID_FILE_ATTRIBUTES)
+        MoveFileW(backup.c_str(), target.c_str());
+      return false;
+    }
+    if (StartInstalledReader(existing.value)) {
+      if (present) DeleteFileW(backup.c_str());
+      return true;
+    }
+    if (present && StopRegisteredService(existing.value) &&
+        MoveFileExW(backup.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+      StartInstalledReader(existing.value);
+    return false;
   }
   // A pre-existing path without an installed service is left untouched.
   if (!CreateDirectoryW(folder.c_str(), &attributes)) {
@@ -954,6 +981,24 @@ bool InstallService() {
   return false;
 }
 
+bool SameReader(const std::wstring& target) {
+  wchar_t self[32768]{};
+  const auto length = GetModuleFileNameW(nullptr, self, static_cast<DWORD>(std::size(self)));
+  if (!length || length >= std::size(self)) return false;
+  Handle a(CreateFileW(self, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr));
+  Handle b(CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                       OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+  if (!a.valid() || !b.valid()) return false;
+  BYTE left[8192], right[8192];
+  DWORD n = 0, m = 0;
+  do {
+    if (!ReadFile(a.value, left, sizeof(left), &n, nullptr) ||
+        !ReadFile(b.value, right, sizeof(right), &m, nullptr) ||
+        n != m || memcmp(left, right, n)) return false;
+  } while (n);
+  return true;
+}
+
 bool RemoveService() {
   const auto folder = ServiceFolder();
   if (folder.empty()) return false;
@@ -963,11 +1008,18 @@ bool RemoveService() {
   {
     ScHandle service(OpenServiceW(manager.value, kService,
         SERVICE_QUERY_CONFIG | SERVICE_QUERY_STATUS | SERVICE_STOP | DELETE));
-    if (!service.value || !KnownService(service.value, L"\"" + target + L"\" --service"))
+    if (!service.value) return GetLastError() == ERROR_SERVICE_DOES_NOT_EXIST;
+    const auto flags = GetFileAttributesW(folder.c_str());
+    if (flags != INVALID_FILE_ATTRIBUTES && (flags & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+    if (!KnownService(service.value, L"\"" + target + L"\" --service"))
       return false;
+    const auto fileFlags = GetFileAttributesW(target.c_str());
+    if (fileFlags == INVALID_FILE_ATTRIBUTES ? !cleanup::Missing()
+        : ((fileFlags & FILE_ATTRIBUTE_REPARSE_POINT) || !SameReader(target))) return false;
     if (!StopRegisteredService(service.value) || !DeleteService(service.value)) return false;
   }
-  return DeleteFileW(target.c_str()) && RemoveDirectoryW(folder.c_str());
+  if (!DeleteFileW(target.c_str()) && !cleanup::Missing()) return false;
+  return RemoveDirectoryW(folder.c_str()) || cleanup::Missing();
 }
 
 }  // namespace
@@ -981,6 +1033,9 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, wchar_t*, int) {
     result = InstallService() ? 0 : 1;
   } else if (count == 2 && std::wstring_view(arguments[1]) == L"--remove-service") {
     result = RemoveService() ? 0 : 1;
+  } else if (count == 2 && std::wstring_view(arguments[1]) == L"--uninstall-isearch") {
+    if (!RemoveService()) result = 1;
+    else result = cleanup::Profiles() ? 0 : 2;
   } else if (count == 2 && std::wstring_view(arguments[1]) == L"--service") {
     SERVICE_TABLE_ENTRYW table[] = {
         {const_cast<wchar_t*>(kService), ServiceMain}, {nullptr, nullptr}};

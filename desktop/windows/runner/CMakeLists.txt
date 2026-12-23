@@ -43,7 +43,7 @@ add_dependencies(${BINARY_NAME} flutter_assemble)
 add_executable(ils_ntfs_reader WIN32 ntfs_reader.cpp)
 apply_standard_settings(ils_ntfs_reader)
 target_compile_definitions(ils_ntfs_reader PRIVATE "NOMINMAX")
-target_link_libraries(ils_ntfs_reader PRIVATE "advapi32.lib" "shell32.lib")
+target_link_libraries(ils_ntfs_reader PRIVATE "advapi32.lib" "shell32.lib" "ole32.lib")
 set_property(TARGET ils_ntfs_reader PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 add_executable(verify_ntfs_root EXCLUDE_FROM_ALL "../../tool/VerifyNtfsRoot.cpp")

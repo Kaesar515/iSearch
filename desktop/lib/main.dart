@@ -1356,7 +1356,7 @@ class _SearchWindowState extends State<SearchWindow> {
     if (!mounted) return;
     final coverage = _coverage;
     final diagnostics = const JsonEncoder.withIndent('  ').convert({
-      'version': '1.3.0-rc.3+41',
+      'version': '1.3.0-rc.4+42',
       'lastMeaningRetrieval': _lastRetrieval,
       'firstResultsMs': _firstResultsMs,
       'searchDurationMs': _milliseconds,
@@ -2240,7 +2240,7 @@ class _SearchWindowState extends State<SearchWindow> {
         ),
         _ => const ListTile(
           leading: Icon(Icons.layers_outlined),
-          title: Text('iSearch  1.3.0-rc.3'),
+          title: Text('iSearch  1.3.0-rc.4'),
           subtitle: Text(
             'Windows preview · Local search with EmbeddingGemma 2\nMeaning search may miss relevant pages. Video and sound use samples.',
           ),

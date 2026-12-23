@@ -69,6 +69,8 @@ extern "C" __declspec(dllexport) int IlsSaveDiagnostics(wchar_t* path, DWORD uni
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  // Held until process exit so setup can ask users to close every window.
+  CreateMutexW(nullptr, FALSE, L"Global\\Kaesar515.iSearch.Desktop");
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {

@@ -12,7 +12,7 @@ Try **database normalization**. A filename can appear first, followed by passage
 | Words | A name or words inside an indexed document |
 | Smart search | The idea, scene or sound, when local models are available |
 
-**Windows x64 preview · 1.3.0-rc.3** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.3) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
+**Windows x64 preview · 1.3.0-rc.4** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.4) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
 
 ## Where iSearch helps
 
@@ -37,7 +37,11 @@ In a historical test with 30 book questions, the correct book appeared in the fi
 
 ## Getting started
 
-**RC-03 Windows installer.** Close earlier copies first. Setup requires administrator permission to install or update the shared NTFS service. The service reads file metadata and stays installed after uninstall. This preview is unsigned.
+**RC-04 Windows preview.** To update a standard installation, close iSearch and run the new installer directly. Your indexes and settings stay in place. Uninstalling first will erase prepared data once RC-04 is installed.
+
+**Removing RC-04.** Windows will ask before removing the program, its indexing service and recognized search data across standard local profiles. The cleanup helper never uses your indexed locations as deletion targets. It leaves unfamiliar files, links and busy databases alone. If a folder cannot be cleaned safely, setup reports it. Custom development profiles stay separate.
+
+**Before installing.** Setup requires administrator permission. This preview is unsigned. Upgrade and removal tests used simulated services. Live Windows service checks remain open.
 
 Choose **Full** for local AI with CPU support and Vulkan acceleration for text embeddings on compatible GPUs. Settings → Performance shows which processor handled the work. **Compact** installs filename search only. CUDA is available separately for developer builds. [Hardware details](docs/engineering/BuildGuide.md#processing-devices)
 
