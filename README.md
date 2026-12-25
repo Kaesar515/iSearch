@@ -2,6 +2,8 @@
 
 # iSearch
 
+[Contact / Kontakt](https://aliajib.com/#contact) · [Impressum](https://aliajib.com/impressum) · [Privacy / Datenschutz](docs/legal/Privacy.txt) · [Security](SECURITY.md)
+
 Find a file on your Windows PC even when you forget its name.
 
 Try **database normalization**. A filename can appear first, followed by passages from a lecture PDF. Select a result to inspect the page before opening the file. If you remember a picture instead, try **a castle beside a river** in Images.
@@ -121,10 +123,18 @@ The engineering question was simple. Can we put the right file **and the right p
 - **Design** · [Architecture](docs/architecture/SystemArchitecture.md) · [UML](docs/architecture/UmlDiagrams.md) · [Database](docs/architecture/DatabaseDesign.md)
 - **Engineering** · [Search algorithms](docs/architecture/SearchAlgorithms.md) · [Design decisions](docs/architecture/DecisionRegister.md)
 
+## Help and privacy
+
+iSearch is a free, independent Windows project maintained by [Ali Ajib](https://aliajib.com/impressum). The source is available for noncommercial use under the license below.
+
+- For general questions and bugs, use [public GitHub Issues](https://github.com/Kaesar515/iSearch/issues). Leave out personal details, file paths and raw logs.
+- For private questions or privacy requests, [contact me on my website](https://aliajib.com/#contact). Mention iSearch and read the [website privacy notice](https://aliajib.com/privacy).
+- For a suspected security issue, [report it privately](https://github.com/Kaesar515/iSearch/security/advisories/new).
+
 ## Terms and privacy
 
 Read the [installation terms and full license](docs/legal/Terms.txt) and [privacy notice](docs/legal/Privacy.txt) in English or German. Setup built from this source requires interactive acceptance before installation or upgrade. It cannot run silently. The earlier RC4 download retains its original license screen. Assistant sharing remains a separate choice.
 
 ## License
 
-Original project code and documentation are available under [PolyForm Noncommercial 1.0.0](LICENSE). Personal study, hobbies and noncommercial research are welcome. Commercial use outside the license requires separate permission. Contact the repository owner to discuss paid terms. The license grants specific institutions broader permissions. Dependencies and model weights have their own terms.
+Original project code and documentation are available under [PolyForm Noncommercial 1.0.0](LICENSE). Personal study, hobbies and noncommercial research are welcome. The license grants specific institutions broader permissions. Dependencies and model weights have their own terms.

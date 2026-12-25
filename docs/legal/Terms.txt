@@ -1,10 +1,10 @@
-﻿iSearch for Windows | Installation terms | Version 1.0
+﻿iSearch for Windows | Installation terms | Version 1.1
 English • Deutsch unten • Full license below
 
 Read before installing or updating. Choose “I accept” only if you agree to these terms and the PolyForm Noncommercial license below. Decline and cancel to leave the existing installation unchanged. A separate privacy notice follows. Accepting does not authorize assistant sharing or consent to optional processing.
 
 1. Permission and license
-Install only where you have permission to change the PC and run a shared service. If acting for someone else, make sure you have authority. The full license below governs the original software. Its definition of permitted use includes specific institutional exceptions. Ask the licensor before commercial use outside that license. Dependencies, models and other third-party materials retain their own licenses. See third-party-notices in the installation folder. This notice does not change those licenses or narrow rights under them.
+Install only where you have permission to change the PC and run a shared service. If acting for someone else, make sure you have authority. The full license below governs the original software. Its definition of permitted use includes specific institutional exceptions. Dependencies, models and other third-party materials retain their own licenses. See third-party-notices in the installation folder. This notice does not change those licenses or narrow rights under them.
 
 2. Before you continue
 This is preview software. Setup requires administrator rights, installs or updates a shared Windows indexing service and may start it before copying program files. Close iSearch in every account first. Back up important data. Updates are intended to retain settings and indexes. Uninstall can remove the service and recognized iSearch data across standard local profiles, including search history and indexes. The original files you searched are not uninstall targets.
@@ -17,16 +17,18 @@ Use the preview at your own risk to the extent allowed by law. Indexing uses sto
 
 The license's warranty and liability exclusions apply only as far as the law permits. Nothing here excludes or limits liability for intent, gross negligence, injury to life, body or health, mandatory product liability or any other liability that cannot lawfully be restricted. Mandatory consumer rights remain unaffected.
 
-Project: Kaesar515 • https://github.com/Kaesar515/iSearch
+Project: Ali Ajib (Kaesar515) • https://github.com/Kaesar515/iSearch
+Impressum https://aliajib.com/impressum
+Contact / Kontakt https://aliajib.com/#contact
 Copies after installation: Terms.txt, Privacy.txt and LICENSE.txt.
 
 ────────────────────────────────
-iSearch für Windows | Installationsbedingungen | Version 1.0
+iSearch für Windows | Installationsbedingungen | Version 1.1
 
 Bitte vor Installation oder Update lesen. Wählen Sie „Ich akzeptiere“ nur, wenn Sie diesen Bedingungen und der unten stehenden PolyForm-Noncommercial-Lizenz zustimmen. Bei Ablehnung brechen Sie die Installation ab. Die bisherige Installation bleibt dann unverändert. Die Datenschutzhinweise folgen separat. Die Annahme erteilt keine Freigabe für KI-Assistenten und keine Einwilligung in optionale Datenverarbeitung.
 
 1. Berechtigung und Lizenz
-Installieren Sie iSearch nur, wenn Sie den PC ändern und einen gemeinsamen Dienst einrichten dürfen. Wenn Sie für andere handeln, benötigen Sie die entsprechende Befugnis. Die nachstehende englische Originallizenz regelt die Nutzung der eigenen Softwarebestandteile. Sie erlaubt unter anderem bestimmte Nutzungen durch Einrichtungen. Für kommerzielle Nutzungen außerhalb der Lizenz ist vorab eine gesonderte Erlaubnis erforderlich. Für Bibliotheken, Modelle und andere Drittbestandteile gelten deren eigene Lizenzen. Sie finden diese unter third-party-notices im Installationsordner. Die Hinweise ändern diese Lizenzen nicht und schränken die gewährten Rechte nicht ein.
+Installieren Sie iSearch nur, wenn Sie den PC ändern und einen gemeinsamen Dienst einrichten dürfen. Wenn Sie für andere handeln, benötigen Sie die entsprechende Befugnis. Die nachstehende englische Originallizenz regelt die Nutzung der eigenen Softwarebestandteile. Sie erlaubt unter anderem bestimmte Nutzungen durch Einrichtungen. Für Bibliotheken, Modelle und andere Drittbestandteile gelten deren eigene Lizenzen. Sie finden diese unter third-party-notices im Installationsordner. Die Hinweise ändern diese Lizenzen nicht und schränken die gewährten Rechte nicht ein.
 
 2. Vor der Installation
 Dies ist eine Vorabversion. Setup benötigt Administratorrechte, installiert oder aktualisiert einen gemeinsamen Windows-Indexdienst und kann ihn bereits vor dem Kopieren der Programmdateien starten. Schließen Sie iSearch zuvor in allen Konten. Sichern Sie wichtige Daten. Bei Updates sollen Einstellungen und Indizes erhalten bleiben. Die Deinstallation kann den Dienst und erkannte iSearch-Daten aller lokalen Standardprofile einschließlich Verlauf und Indizes entfernen. Die durchsuchten Originaldateien sind keine Löschziele.
@@ -39,7 +41,9 @@ Die Nutzung erfolgt auf eigenes Risiko, soweit gesetzlich zulässig. Die Indexie
 
 Die Haftungs- und Gewährleistungsausschlüsse der Lizenz gelten nur im gesetzlich zulässigen Umfang. Unberührt bleiben die Haftung für Vorsatz, grobe Fahrlässigkeit, Verletzung von Leben, Körper oder Gesundheit, zwingende Produkthaftung sowie jede weitere gesetzlich nicht beschränkbare Haftung. Zwingende Verbraucherrechte bleiben bestehen.
 
-Projekt: Kaesar515 • https://github.com/Kaesar515/iSearch
+Projekt: Ali Ajib (Kaesar515) • https://github.com/Kaesar515/iSearch
+Impressum https://aliajib.com/impressum
+Contact / Kontakt https://aliajib.com/#contact
 Nach der Installation: Terms.txt, Privacy.txt und LICENSE.txt.
 
 ────────────────────────────────

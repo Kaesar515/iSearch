@@ -1,4 +1,4 @@
-﻿iSearch for Windows | Privacy notice | Version 1.0
+﻿iSearch for Windows | Privacy notice | Version 1.1
 English • Deutsch unten
 
 This page explains data use. Continuing does not grant consent to share anything.
@@ -14,11 +14,24 @@ Review saved scope after updates. Pausing indexing stops new work but does not e
 Optional external assistants
 Sharing is off until you start a session. Choose one folder or all search locations. A compatible client can request filenames and match locations, plus short text excerpts or comparison data if enabled. A cloud client can send this information elsewhere under its own policies. Keep the connection file secret. Use Stop sharing or let the session expire after at most one hour. This cannot recall data already sent.
 
-Support and diagnostics
-Review logs before copying or exporting them. Never post private files, connection files, paths or unredacted logs in public issues. GitHub handles visits, downloads and submissions under its own privacy statement. Public reports may be copied or retained. The project maintainer can read what you voluntarily submit to the project. For a public project question use https://github.com/Kaesar515/iSearch/issues without personal details. Use GitHub's privacy channels for GitHub account data. If a third party processes your information, check its notice for contact, retention and your rights.
+Support and privacy requests
+Ali Ajib is responsible for handling requests you send to the project. Contact https://aliajib.com/#contact or use the email in https://aliajib.com/impressum. Mention iSearch. Contact is voluntary. Without enough information I may be unable to respond.
 
-────────────────────────────────
-iSearch für Windows | Datenschutzhinweise | Version 1.0
+I use the contact details, account name and message you provide to answer questions, fix bugs and protect users. Where the GDPR applies, these are my legitimate interests under Article 6(1)(f). I process requests to exercise statutory rights as required by law under Article 6(1)(c).
+
+Choose a channel
+- Public questions and bugs https://github.com/Kaesar515/iSearch/issues
+- Private security reports https://github.com/Kaesar515/iSearch/security/advisories/new
+- Website contact and email handling, providers and international transfers https://aliajib.com/privacy
+
+GitHub processes visits, downloads and reports under https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement. Anyone can read or copy public posts. Public issues can remain after closure as a record of fixes. Private security reports are shared with GitHub and authorized participants for investigation and follow-up. Send only what is needed. Never post sensitive files, screenshots, paths, connection files or unredacted logs publicly.
+
+I delete ordinary private correspondence within twelve months after resolution unless legal obligations or legal claims require longer retention. For project records I consider whether they are still needed to reproduce a fault, document a fix or protect users. GitHub controls its own retention. I cannot remove copies others have saved.
+
+Your rights
+Where applicable, you can request access, correction, erasure, restriction or portability and complain to a data protection authority. You may object to processing based on legitimate interests for reasons relating to your particular situation. Use the private contact above. For GitHub account data, contact GitHub directly.
+
+iSearch für Windows | Datenschutzhinweise | Version 1.1
 
 Diese Seite informiert über die Datennutzung. Mit „Weiter“ erteilen Sie keine Einwilligung zur Weitergabe.
 
@@ -33,5 +46,19 @@ Prüfen Sie nach Updates die gespeicherten Suchorte. Pausieren löscht keine Dat
 Externe Assistenten
 Erst mit dem Start einer Sitzung aktivieren Sie die Freigabe. Wählen Sie einen Ordner oder alle Suchorte. Ein kompatibler Client kann Dateinamen und Fundstellen sowie bei entsprechender Freigabe kurze Textauszüge oder Vergleichsdaten abrufen. Ein Cloud-Client kann diese Daten nach eigenen Regeln weitergeben. Halten Sie die Verbindungsdatei geheim. Beenden Sie die Freigabe oder lassen Sie sie nach spätestens einer Stunde auslaufen. Bereits übermittelte Daten lassen sich dadurch nicht zurückholen.
 
-Support und Diagnose
-Prüfen Sie Protokolle vor dem Kopieren oder Exportieren. Veröffentlichen Sie keine privaten Dateien, Verbindungsdateien, Pfade oder ungeschwärzten Protokolle. Für Besuche, Downloads und Beiträge bei GitHub gilt die dortige Datenschutzerklärung. Öffentliche Beiträge können kopiert oder gespeichert werden. Der Projektbetreiber kann Ihre freiwilligen Beiträge lesen. Öffentliche Projektfragen ohne persönliche Angaben können Sie unter https://github.com/Kaesar515/iSearch/issues stellen. Wenden Sie sich bei GitHub-Kontodaten an den Datenschutzkontakt von GitHub. Bei Verarbeitung durch Dritte finden Sie Kontakt, Speicherdauer und Rechte in deren Datenschutzhinweisen.
+Support und Datenschutzanfragen
+Verantwortlich für die Bearbeitung Ihrer Anfragen an das Projekt ist Ali Ajib. Nutzen Sie https://aliajib.com/#contact oder die E-Mail-Adresse unter https://aliajib.com/impressum. Bitte geben Sie iSearch an. Die Kontaktaufnahme ist freiwillig. Ohne ausreichende Angaben kann ich möglicherweise nicht antworten.
+
+Ich verwende Ihre Kontaktdaten, Ihren Benutzernamen und Ihre Nachricht, um Fragen zu beantworten, Fehler zu beheben und Nutzer zu schützen. Soweit die DSGVO gilt, sind dies meine berechtigten Interessen gemäß Art. 6 Abs. 1 lit. f. Anfragen zur Ausübung gesetzlicher Rechte bearbeite ich zur Erfüllung rechtlicher Pflichten gemäß Art. 6 Abs. 1 lit. c DSGVO.
+
+Kontaktwege
+- Öffentliche Fragen und Fehlerberichte https://github.com/Kaesar515/iSearch/issues
+- Vertrauliche Sicherheitsmeldungen https://github.com/Kaesar515/iSearch/security/advisories/new
+- Kontaktformular, E-Mail, Dienstleister und Drittlandübermittlungen https://aliajib.com/privacy
+
+Für Besuche, Downloads und Meldungen bei GitHub gilt https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement. Jeder kann öffentliche Beiträge lesen oder kopieren. Geschlossene Beiträge können zur Dokumentation von Fehlerbehebungen erhalten bleiben. GitHub und berechtigte Beteiligte erhalten vertrauliche Sicherheitsmeldungen zur Prüfung und Nachverfolgung. Teilen Sie nur erforderliche Angaben. Veröffentlichen Sie keine sensiblen Dateien, Bildschirmfotos, Pfade, Verbindungsdateien oder ungeschwärzten Protokolle.
+
+Gewöhnliche private Korrespondenz lösche ich spätestens zwölf Monate nach Abschluss der Anfrage, sofern gesetzliche Pflichten oder Rechtsansprüche keine längere Aufbewahrung erfordern. Bei Projektunterlagen berücksichtige ich, ob sie zur Fehleranalyse, zur Dokumentation einer Korrektur oder zum Schutz der Nutzer noch erforderlich sind. GitHub bestimmt seine eigenen Speicherfristen. Kopien Dritter kann ich nicht löschen.
+
+Ihre Rechte
+Je nach Voraussetzungen können Sie Auskunft, Berichtigung, Löschung, Einschränkung oder Datenübertragbarkeit verlangen und sich bei einer Datenschutzaufsichtsbehörde beschweren. Einer Verarbeitung aufgrund berechtigter Interessen können Sie aus Gründen widersprechen, die sich aus Ihrer besonderen Situation ergeben. Bitte nutzen Sie dafür den vertraulichen Kontakt oben. Für GitHub-Kontodaten wenden Sie sich direkt an GitHub.
