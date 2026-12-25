@@ -31,6 +31,7 @@ class ScopeSetup extends StatefulWidget {
     required this.mode,
     required this.onSave,
     this.onCancel,
+    this.onDiagnostics,
   });
 
   final List<String> drives;
@@ -45,7 +46,7 @@ class ScopeSetup extends StatefulWidget {
     bool?,
   )
   onSave;
-  final VoidCallback? onCancel;
+  final VoidCallback? onCancel, onDiagnostics;
 
   @override
   State<ScopeSetup> createState() => _ScopeSetupState();
@@ -180,6 +181,7 @@ class _ScopeSetupState extends State<ScopeSetup> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() {
       _saving = true;
       _notice = null;
@@ -229,7 +231,22 @@ class _ScopeSetupState extends State<ScopeSetup> {
               ? 'Intelligent Local Search'
               : 'Where to search',
         ),
-        leading: widget.onCancel == null
+        actions: [
+          if (widget.onDiagnostics != null)
+            IconButton(
+              onPressed: widget.onDiagnostics,
+              tooltip: 'Diagnostics',
+              icon: const Icon(Icons.description_outlined),
+            ),
+        ],
+        automaticallyImplyLeading: false,
+        bottom: _saving
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(4),
+                child: LinearProgressIndicator(),
+              )
+            : null,
+        leading: _saving || widget.onCancel == null
             ? null
             : BackButton(onPressed: widget.onCancel),
       ),
@@ -327,6 +344,10 @@ class _ScopeSetupState extends State<ScopeSetup> {
                 const SizedBox(height: 12),
                 _folders(true),
                 const SizedBox(height: 16),
+                if (_saving)
+                  const Text(
+                    'Saving locations and updating the index. Large changes can take a few minutes.',
+                  ),
                 Text(
                   roots.isEmpty
                       ? 'No locations selected'

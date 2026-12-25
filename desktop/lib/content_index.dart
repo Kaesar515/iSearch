@@ -188,7 +188,26 @@ final class ContentIndex {
       ''');
       final previousPolicy = setting('policy');
       if (previousPolicy != policy) {
-        if (previousPolicy != null) clear();
+        if (previousPolicy != null) {
+          final roots = _unchangedRoots(previousPolicy, policy);
+          if (roots.isEmpty || clearPending) {
+            clear();
+          } else {
+            _transaction(() {
+              final ranges = List.filled(
+                roots.length,
+                '(path >= ? AND path < ?)',
+              ).join(' OR ');
+              _db.execute('DELETE FROM document WHERE NOT ($ranges)', [
+                for (final root in roots) ...[
+                  root,
+                  root.substring(0, root.length - 1) + ']',
+                ],
+              ]);
+              finishClear();
+            });
+          }
+        }
         save('policy', policy);
       }
       if (cudaProfile != null && setting('cuda-profile') != cudaProfile) {
@@ -662,6 +681,43 @@ final class ContentIndex {
 
   void finish(int generation) =>
       _db.execute('DELETE FROM document WHERE generation != ?', [generation]);
+
+  // Reuse only unchanged grants with identical preparation and exclusion rules.
+  // Unknown formats and overlapping grants with different permissions fail closed.
+  static List<String> _unchangedRoots(String oldPolicy, String policy) {
+    try {
+      final a = jsonDecode(oldPolicy) as List, b = jsonDecode(policy) as List;
+      if (a.length != 4 ||
+          b.length != 4 ||
+          a[0] != b[0] ||
+          a[1] != b[1] ||
+          jsonEncode(a[3]) != jsonEncode(b[3]))
+        return [];
+      final before = (a[2] as List).cast<String>(),
+          after = (b[2] as List).cast<String>();
+      if (after.length > 32) return [];
+      final keep = <String>[];
+      for (final key in after.where(before.contains)) {
+        final grant = jsonDecode(key) as List;
+        final prefix = EmbeddingSelection.prefix(grant[0] as String);
+        if (grant.length != 3 || !p.windows.isAbsolute(prefix)) return [];
+        for (final other in before) {
+          final prior = jsonDecode(other) as List;
+          final path = EmbeddingSelection.prefix(
+            prior[0] as String,
+          ).toLowerCase();
+          if ((prefix.toLowerCase().startsWith(path) ||
+                  path.startsWith(prefix.toLowerCase())) &&
+              (prior[1] != grant[1] || prior[2] != grant[2]))
+            return [];
+        }
+        keep.add(prefix);
+      }
+      return keep;
+    } catch (_) {
+      return [];
+    }
+  }
 
   void clear() {
     _transaction(() {

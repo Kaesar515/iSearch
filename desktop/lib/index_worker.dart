@@ -27,6 +27,11 @@ typedef ScopeSelection = ({
   List<String> exclusions,
   LocationSelectionMode mode,
 });
+typedef SavedLocations = ({
+  List<SearchScope> scopes,
+  List<SearchScope> exclusions,
+  LocationSelectionMode mode,
+});
 typedef _Message = ({String operation, Object? argument, SendPort reply});
 typedef _Response = ({Object? value, String? error});
 
@@ -61,17 +66,27 @@ final class IndexWorker {
 
   Future<T> request<T>(String operation, [Object? argument]) async {
     final reply = ReceivePort();
+    final saving =
+        operation == 'configure' || operation == 'configure-first-launch';
+    if (saving) _isolate.addOnExitListener(reply.sendPort);
     _port.send((
       operation: operation,
       argument: argument,
       reply: reply.sendPort,
     ));
     try {
-      final response =
-          await reply.first.timeout(const Duration(seconds: 20)) as _Response;
+      final message = await (saving
+          ? reply.first
+          : reply.first.timeout(const Duration(seconds: 20)));
+      if (message == null)
+        throw StateError(
+          'Index worker stopped. Reopen iSearch to check saved locations.',
+        );
+      final response = message as _Response;
       if (response.error case final error?) throw StateError(error);
       return response.value as T;
     } finally {
+      if (saving) _isolate.removeOnExitListener(reply.sendPort);
       reply.close();
     }
   }
@@ -123,7 +138,14 @@ void _serve((String, SendPort) startup) {
         request.reply.send((value: value, error: null));
       } on FormatException catch (error) {
         request.reply.send((value: null, error: error.message));
-      } catch (_) {
+      } catch (error) {
+        if (request.operation.startsWith('configure')) {
+          try {
+            session.recordIndexEvent('locations-failed', {
+              'errorType': error.runtimeType.toString(),
+            });
+          } catch (_) {}
+        }
         request.reply.send((
           value: null,
           error: 'The index operation could not be completed.',
@@ -214,9 +236,11 @@ final class _Server {
         }
       case 'configure':
         _configure(input as ScopeSelection);
+        return _read('locations', null);
       case 'configure-first-launch':
         final (selection, prepareContents) = input as (ScopeSelection, bool);
         _configure(selection, prepareContents: prepareContents);
+        return _read('locations', null);
       case 'pause':
         _pause(input as bool);
       case 'rescan':
@@ -260,6 +284,11 @@ final class _Server {
       retryingLocations: _catchUpRetries.keys.toList(),
     ),
     'drives' => session.platform.localDrives(ntfsOnly: true).keys.toList(),
+    'locations' => (
+      scopes: session.scopes,
+      exclusions: session.exclusions,
+      mode: session.selectionMode,
+    ),
     'scopes' => session.scopes,
     'exclusions' => session.exclusions,
     'selection-mode' => session.selectionMode,

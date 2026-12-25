@@ -60,12 +60,24 @@ For the GPU variant, copy core and contents into a merged `check` folder next to
 
 To smoke test a merged folder set `ILS_VERIFY_RELEASE_DIR` to its absolute path, `ILS_VERIFY_SKIP_LIVE_SERVICE=1` and `ILS_VERIFY_PROCESSOR` to `cpu`, `vulkan` or `cuda`. Run `python desktop/tool/verify_package.py`. For a fallback test use a disposable Vulkan-only copy without ggml-vulkan.dll, set the processor to `auto` and set `ILS_VERIFY_EXPECT_CPU=1`. This checks vector creation. Test service installation and rollback separately on an isolated Windows machine.
 
-## RC-04 update and removal
+## RC-05 installation folder
 
-Install over the standard Program Files installation using the same AppId. Close all iSearch windows first. Setup checks the service account, command and type, stops a known service, and swaps the staged executable into place. It keeps a backup until the new service reaches Running. A failed start triggers a best-effort restore and restart. Setup does not invoke profile cleanup. A later installation failure can leave an updated shared service. A failed fresh install attempts to remove a newly created service.
+Run the new installer directly after closing all copies. A first installation defaults to Program Files. On upgrade, setup uses the existing 64-bit machine registration for the same AppId, including installations on another local fixed drive. It checks both stored paths, the registered uninstaller, the app executable and the NTFS reader before touching the service. Missing files, reparse points, inconsistent registrations and conflicting directory overrides block the update. Reconnect the original drive and retry without a directory override. Keep the existing installation and index while diagnosing any remaining errors.
+
+RC-05 also checks the cleanup helper against its build-time SHA-256 before launching it during uninstall. The shared service has its own system location independent of the app folder.
+
+## RC-04 and later updates and removal
+
+Keep the same AppId across updates. Close all iSearch windows first. Setup checks the service account, command and type, stops a known service, and swaps the staged executable into place. It keeps a backup until the new service reaches Running. A failed start triggers a best-effort restore and restart. Setup does not invoke profile cleanup. A later installation failure can leave an updated shared service. A failed fresh install attempts to remove a newly created service.
 
 The uninstall confirmation covers all standard Windows accounts on this machine. Silent uninstallation has the same deletion scope without the interactive prompt. Use the installer directly for updates. Avoid uninstall-before-install deployment scripts.
 
 The helper verifies the service and compares its reader with the packaged executable before removal. A mismatch prevents cleanup. A missing service is tolerated. The [profile cleaner](../../desktop/windows/runner/profile_cleanup.h) only looks under registered standard profiles in AppData/Local/IntelligentLocalSearch. It recognizes SQLite schema markers, paired WAL headers, workspace settings, MCP descriptors and specific XNNPACK caches. Unknown files, custom roots, links, busy databases, recovery journals and unrecognized cache formats can leave residual data. It does not recursively delete profile directories or follow paths stored in the index. The uninstaller logs incomplete cleanup.
 
 Before publication, use a disposable Windows VM for an elevated fresh installation, an in-place update from RC-03, cancellation, disabled service repair, removal and reinstall. Include a second user. Check that the service starts, the index survives the update, cancellation preserves both, and confirmed removal clears recognized profiles while original files and unrelated sentinels keep their hashes. Check a mismatched reader refuses removal and that a failed update restores the previous helper. Do not use personal profiles for these tests.
+
+### Checking GPU indexing
+
+In Settings → Performance, Auto and GPU preferred try the installed CUDA runtime with an NVIDIA driver, then Vulkan when available. Check the last device used for documents. Quiet and Balanced leave breaks between batches. Full power removes scheduled breaks and offers 32 or 64 passages per batch. These are batch limits, not GPU utilization targets. A cold Vulkan start may take over a minute.
+
+From desktop, run `dart tool/benchmark_document_indexing.dart <absolute-runtime-folder> gpu 8` with a staged GPU runtime. This checks generated documents, meaning queries and one edit. Use `cpu` for a CPU control. A GPU run fails the check if any document passage needed CPU embedding. Compare the actual processor and passage counts before comparing elapsed times.

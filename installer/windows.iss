@@ -2,10 +2,10 @@
 [Setup]
 AppId=Kaesar515.iSearch
 AppName=iSearch
-AppVersion=1.3.0-rc.4
+AppVersion=1.3.0-rc.7
 AppPublisher=Kaesar515
 AppPublisherURL=https://github.com/Kaesar515/iSearch
-DefaultDirName={autopf}\iSearch
+DefaultDirName={code:InstallFolder}
 DefaultGroupName=iSearch
 AppMutex=Global\Kaesar515.iSearch.Desktop
 DisableDirPage=yes
@@ -18,7 +18,7 @@ SetupIconFile=..\desktop\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\intelligent_local_search.exe
 LicenseFile=..\docs\legal\Terms.txt
 InfoBeforeFile=..\docs\legal\Privacy.txt
-OutputBaseFilename=iSearch-1.3.0-rc.4-windows-x64
+OutputBaseFilename=iSearch-1.3.0-rc.7-windows-x64
 Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
@@ -67,28 +67,67 @@ Filename: "{app}\intelligent_local_search.exe"; Description: "Open iSearch"; Fla
 var
   NewService, Installed: Boolean;
 
+const
+  Registration = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Kaesar515.iSearch_is1';
+
+function DriveKind(Root: String): Cardinal;
+  external 'GetDriveTypeW@kernel32.dll stdcall';
+function PathAttributes(Path: String): Cardinal;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+
+function InstallFolder(Param: String): String;
+var
+  Previous: String;
+begin
+  Result := ExpandConstant('{autopf}\iSearch');
+  if RegQueryStringValue(HKLM64, Registration, 'InstallLocation', Previous) and
+     (Previous <> '') then
+    Result := RemoveBackslashUnlessRoot(Previous);
+end;
+
+function RealPath(Path: String): Boolean;
+var
+  Parent: String;
+begin
+  Result := False;
+  if (Length(Path) < 4) or (Copy(Path, 2, 2) <> ':\') then Exit;
+  if DriveKind(Copy(Path, 1, 3)) <> 3 then Exit;
+  while Length(Path) > 3 do
+  begin
+    { Missing files and reparse points both fail this check. }
+    if (PathAttributes(Path) and $400) <> 0 then Exit;
+    Parent := ExtractFileDir(Path);
+    if Length(Parent) >= Length(Path) then Exit;
+    Path := Parent;
+  end;
+  Result := True;
+end;
+
+function ValidDestination(Path: String): Boolean;
+var
+  Saved, Uninstaller: String;
+begin
+  Result := False;
+  if CompareText(Path, InstallFolder('')) <> 0 then Exit;
+  if not RegKeyExists(HKLM64, Registration) then
+  begin
+    Result := not DirExists(Path) or RealPath(Path);
+    Exit;
+  end;
+  if not RegQueryStringValue(HKLM64, Registration, 'Inno Setup: App Path', Saved) then Exit;
+  if CompareText(RemoveBackslashUnlessRoot(Saved), Path) <> 0 then Exit;
+  if not RegQueryStringValue(HKLM64, Registration, 'UninstallString', Uninstaller) then Exit;
+  Uninstaller := RemoveQuotes(Uninstaller);
+  if CompareText(ExtractFileDir(Uninstaller), Path) <> 0 then Exit;
+  Result := RealPath(Uninstaller) and FileExists(Uninstaller) and
+    RealPath(Path + '\intelligent_local_search.exe') and
+    FileExists(Path + '\intelligent_local_search.exe') and
+    RealPath(Path + '\ils_ntfs_reader.exe') and FileExists(Path + '\ils_ntfs_reader.exe');
+end;
+
 function ExistingService: Boolean;
 begin
   Result := RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\IntelligentLocalSearchIndex');
-end;
-
-function InitializeSetup: Boolean;
-var
-  OldPath: String;
-begin
-  if WizardSilent then
-  begin
-    Log('Interactive acceptance required. Silent setup cancelled.');
-    Result := False;
-    Exit;
-  end;
-  Result := True;
-  if RegQueryStringValue(HKLM64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Kaesar515.iSearch_is1', 'InstallLocation', OldPath) and
-     (CompareText(RemoveBackslashUnlessRoot(OldPath), ExpandConstant('{autopf}\iSearch')) <> 0) then
-  begin
-    SuppressibleMsgBox('A previous installation uses a custom path. Close and uninstall that version first. Do not remove your saved index.', mbError, MB_OK, IDOK);
-    Result := False;
-  end;
 end;
 
 procedure InitializeWizard;
@@ -106,11 +145,12 @@ begin
     Exit;
   end;
   Result := '';
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\iSearch')) <> 0 then
+  if not ValidDestination(ExpandConstant('{app}')) then
   begin
-    Result := 'Use the standard iSearch installation location.';
+    Result := 'Setup could not verify the installation folder. Check that the original drive is connected and restart setup without a directory override. Your index has not been removed.';
     Exit;
   end;
+  Log('Verified installation folder: ' + ExpandConstant('{app}'));
   if not FileExists(ExpandConstant('{tmp}\ils_ntfs_reader.exe')) then
     ExtractTemporaryFile('ils_ntfs_reader.exe');
   if not ExistingService then NewService := True;
@@ -120,8 +160,21 @@ begin
       IntToStr(Code) + '). Close any running iSearch instances and check Windows service permissions. Retry setup or cancel.';
 end;
 
+function InitializeSetup: Boolean;
+begin
+  if WizardSilent then
+  begin
+    Log('Interactive acceptance required. Silent setup cancelled.');
+    Result := False;
+    Exit;
+  end;
+  Log('iSearch startup reached InitializeSetup');
+  Result := True;
+end;
+
 procedure CurStepChanged(Step: TSetupStep);
 begin
+  Log('iSearch step ' + IntToStr(Ord(Step)));
   if Step = ssPostInstall then Installed := True;
 end;
 
@@ -142,7 +195,11 @@ var
 begin
   if Step <> usUninstall then Exit;
   Problem := '';
-  if not Exec(ExpandConstant('{app}\ils_ntfs_reader.exe'), '--uninstall-isearch',
+  if not RealPath(ExpandConstant('{app}\ils_ntfs_reader.exe')) then
+    Problem := 'Could not verify the cleanup helper. Service and profile cleanup skipped.'
+  else if CompareText(GetSHA256OfFile(ExpandConstant('{app}\ils_ntfs_reader.exe')), '{#GetSHA256OfFile(Bundle + "\core\ils_ntfs_reader.exe")}') <> 0 then
+    Problem := 'The cleanup helper changed. Service and profile cleanup skipped.'
+  else if not Exec(ExpandConstant('{app}\ils_ntfs_reader.exe'), '--uninstall-isearch',
               ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) then
     Problem := 'Could not start cleanup. The iSearch service and local data may remain.'
   else if Code = 2 then

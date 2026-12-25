@@ -15,6 +15,41 @@ const cudaModelBytes = 309855456;
 const cudaProfile =
     'embeddinggemma2-q8-0-llama-b12977-search-v1-768:$cudaModelHash';
 
+final class EmbeddingHttpError implements Exception {
+  const EmbeddingHttpError(this.status);
+  final int status;
+  @override
+  String toString() => 'Embedding request returned HTTP $status';
+}
+
+// Split rejected batches without publishing partial or out-of-order results.
+// Cancellation and transport failures must not enqueue more work.
+Future<List<Float32List>> embedWithRecovery(
+  List<String> texts,
+  Future<List<Float32List>> Function(List<String>) encode, {
+  required bool Function() cancelled,
+  required void Function(int, int) retry,
+}) async {
+  Future<List<Float32List>> run(List<String> batch) async {
+    if (cancelled()) throw StateError('Batch cancelled');
+    try {
+      return await encode(batch);
+    } on EmbeddingHttpError catch (e) {
+      if (cancelled() ||
+          batch.length < 2 ||
+          !const [400, 413, 422, 500, 503].contains(e.status))
+        rethrow;
+      retry(batch.length, e.status);
+      final mid = batch.length ~/ 2;
+      final left = await run(batch.sublist(0, mid));
+      final right = await run(batch.sublist(mid));
+      return [...left, ...right];
+    }
+  }
+
+  return run(texts);
+}
+
 final class CudaEmbeddingWorker {
   CudaEmbeddingWorker._(
     this._process,
@@ -79,6 +114,7 @@ final class CudaEmbeddingWorker {
     String runtime, {
     required int batchSize,
     bool vulkan = false,
+    bool alternate = false,
   }) async {
     final program = vulkan ? vulkanExecutable(runtime) : executable(runtime);
     final windows = Platform.environment['SystemRoot'] ?? r'C:\Windows';
@@ -111,13 +147,16 @@ final class CudaEmbeddingWorker {
         multiLine: true,
       ).allMatches(await output).toList();
       if (devices.isEmpty) throw StateError('No Vulkan GPU available.');
-      final selected =
-          devices
-              .where(
-                (entry) => !entry.group(2)!.toLowerCase().contains('nvidia'),
-              )
-              .firstOrNull ??
-          devices.first;
+      final preferred = devices.firstWhere(
+        (entry) => entry.group(2)!.toLowerCase().contains('nvidia'),
+        orElse: () => devices.first,
+      );
+      final selected = alternate
+          ? devices.firstWhere(
+              (d) => d != preferred,
+              orElse: () => throw StateError('No other Vulkan adapter.'),
+            )
+          : preferred;
       device = selected.group(1)!;
       adapter = selected.group(2)!;
     }
@@ -188,8 +227,18 @@ final class CudaEmbeddingWorker {
     }
   }
 
-  Future<List<Float32List>> embed(List<String> texts) =>
-      _embed(texts).timeout(Duration(seconds: adapter == null ? 8 : 20));
+  bool _cold = true;
+  Future<List<Float32List>> embed(List<String> texts) async {
+    // Cold Vulkan startup can take longer than a steady-state batch.
+    final seconds = adapter == null
+        ? 8
+        : _cold
+        ? 90
+        : 20;
+    final result = await _embed(texts).timeout(Duration(seconds: seconds));
+    _cold = false;
+    return result;
+  }
 
   Future<List<Float32List>> _embed(List<String> texts) async {
     if (_closed) throw StateError('CUDA worker closed.');
@@ -206,7 +255,7 @@ final class CudaEmbeddingWorker {
     final response = await request.close();
     if (response.statusCode != HttpStatus.ok) {
       await response.drain<void>();
-      throw StateError('CUDA embedding request failed.');
+      throw EmbeddingHttpError(response.statusCode);
     }
     final bytes = BytesBuilder(copy: false);
     final maximumBytes = 4096 + texts.length * 768 * 32;

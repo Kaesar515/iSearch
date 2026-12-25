@@ -112,6 +112,11 @@ class _SearchWindowState extends State<SearchWindow> {
   bool _grid = false, _previewOn = true;
   double _pane = 0;
   int _section = 0;
+  bool _savingLocations = false;
+  bool _loadingLocations = false;
+  int? _locationSaveMs;
+  int? _locationsLoadMs;
+  List<Map<String, Object>> _recentEvents = [];
   final _resultsFocus = FocusNode();
   final _scroll = ScrollController();
   Future<void> _writes = Future.value();
@@ -591,20 +596,22 @@ class _SearchWindowState extends State<SearchWindow> {
   }
 
   Future<void> _loadScopes() async {
+    final timer = Stopwatch()..start();
     final drives = await _worker!.request<List<String>>('drives');
-    final scopes = await _worker!.request<List<SearchScope>>('scopes');
-    final exclusions = await _worker!.request<List<SearchScope>>('exclusions');
-    final mode = await _worker!.request<LocationSelectionMode>(
-      'selection-mode',
-    );
+    final saved = await _worker!.request<SavedLocations>('locations');
     if (mounted)
       setState(() {
         _drives = drives;
-        _scopes = scopes;
-        _exclusions = exclusions;
-        _selectionMode = mode;
-        if (!_searchDrives.contains(_drive)) _drive = '';
+        _applyLocations(saved);
+        _locationsLoadMs = timer.elapsedMilliseconds;
       });
+  }
+
+  void _applyLocations(SavedLocations saved) {
+    _scopes = saved.scopes;
+    _exclusions = saved.exclusions;
+    _selectionMode = saved.mode;
+    if (!_searchDrives.contains(_drive)) _drive = '';
   }
 
   List<String> get _searchDrives => _drives
@@ -626,7 +633,7 @@ class _SearchWindowState extends State<SearchWindow> {
   }
 
   Future<void> _pollStatus() async {
-    if (_polling || _worker == null) return;
+    if (_savingLocations || _polling || _worker == null) return;
     _polling = true;
     try {
       final next = await _worker!.request<IndexStatus>('status');
@@ -656,7 +663,8 @@ class _SearchWindowState extends State<SearchWindow> {
       final coverage = await _worker!.request<Coverage?>('coverage');
       if (mounted && request == _request) setState(() => _coverage = coverage);
     } catch (error) {
-      if (mounted) setState(() => _error = _message(error));
+      if (mounted && !_savingLocations)
+        setState(() => _error = _message(error));
     } finally {
       _polling = false;
     }
@@ -1047,35 +1055,40 @@ class _SearchWindowState extends State<SearchWindow> {
     LocationSelectionMode mode,
     bool? prepareContents,
   ) async {
-    await _stopMcp();
-    await _contentOpening;
-    final oldContent = _content;
-    _content = null;
-    _contentStatus = null;
-    _contentCatalogRevision = null;
-    _contentQueriedRevision = null;
-    _scheduleContent(clear: true);
-    await oldContent?.close();
-    final selection = (
-      roots: roots,
-      includeHidden: includeHidden,
-      exclusions: exclusions,
-      mode: mode,
-    );
+    if (_savingLocations) return;
+    _savingLocations = true;
+    final timer = Stopwatch()..start();
     try {
-      if (prepareContents == null) {
-        await _worker!.request<Object?>('configure', selection);
-      } else {
-        await _worker!.request<Object?>('configure-first-launch', (
-          selection,
-          prepareContents,
-        ));
-      }
+      await _stopMcp();
+      await _contentOpening;
+      final oldContent = _content;
+      _content = null;
+      _contentStatus = null;
+      _contentCatalogRevision = null;
+      _contentQueriedRevision = null;
+      _scheduleContent(clear: true);
+      await oldContent?.close();
+      final selection = (
+        roots: roots,
+        includeHidden: includeHidden,
+        exclusions: exclusions,
+        mode: mode,
+      );
+      final saved = prepareContents == null
+          ? await _worker!.request<SavedLocations>('configure', selection)
+          : await _worker!.request<SavedLocations>('configure-first-launch', (
+              selection,
+              prepareContents,
+            ));
+      if (!mounted) return;
+      _applyLocations(saved);
+      _locationSaveMs = timer.elapsedMilliseconds;
     } catch (_) {
-      unawaited(_openContent());
+      if (mounted) unawaited(_openContent());
       rethrow;
+    } finally {
+      _savingLocations = false;
     }
-    await _loadScopes();
     if (!mounted) return;
     setState(() {
       _request++;
@@ -1089,6 +1102,11 @@ class _SearchWindowState extends State<SearchWindow> {
       _editing = false;
       _error = null;
     });
+    _showMessage(
+      roots.isEmpty
+          ? 'Search locations cleared'
+          : 'Saved search locations: ${_scopes.map((s) => s.root).join(', ')}',
+    );
     unawaited(_openContent());
     await _pollStatus();
     if (roots.isNotEmpty && _status?.service == -2 && mounted) {
@@ -1179,11 +1197,23 @@ class _SearchWindowState extends State<SearchWindow> {
   }
 
   Future<void> _editScopes() async {
+    if (_loadingLocations || _savingLocations) return;
+    setState(() => _loadingLocations = true);
     try {
-      await _loadScopes();
+      final drives = await _worker!
+          .request<List<String>>('drives')
+          .timeout(const Duration(seconds: 2));
+      if (mounted)
+        setState(() {
+          _drives = drives;
+          _editing = true;
+        });
+    } on TimeoutException {
       if (mounted) setState(() => _editing = true);
     } catch (error) {
       if (mounted) _showMessage(_message(error));
+    } finally {
+      if (mounted) setState(() => _loadingLocations = false);
     }
   }
 
@@ -1350,13 +1380,19 @@ class _SearchWindowState extends State<SearchWindow> {
   }
 
   Future<void> _showDiagnostics() async {
-    final events = await _worker!.request<List<Map<String, Object>>>(
-      'diagnostics',
-    );
+    var stale = false;
+    try {
+      _recentEvents = await _worker!
+          .request<List<Map<String, Object>>>('diagnostics')
+          .timeout(const Duration(milliseconds: 800));
+    } catch (_) {
+      stale = true;
+    }
+    final events = _recentEvents;
     if (!mounted) return;
     final coverage = _coverage;
     final diagnostics = const JsonEncoder.withIndent('  ').convert({
-      'version': '1.3.0-rc.4+42',
+      'version': '1.3.0-rc.7+45',
       'lastMeaningRetrieval': _lastRetrieval,
       'firstResultsMs': _firstResultsMs,
       'searchDurationMs': _milliseconds,
@@ -1425,6 +1461,9 @@ class _SearchWindowState extends State<SearchWindow> {
       'completedLocations': _status?.completedLocations,
       'failedLocations': _status?.failedLocations.length,
       'retryingLocations': _status?.retryingLocations.length,
+      'locationSaveMs': _locationSaveMs,
+      'locationLoadMs': _locationsLoadMs,
+      'indexEventsUnavailable': stale,
       'recentIndexEvents': events,
     });
     final choice = await showDialog<String>(
@@ -1518,6 +1557,7 @@ class _SearchWindowState extends State<SearchWindow> {
         excluded: _exclusions,
         mode: _selectionMode,
         onSave: _setScopes,
+        onDiagnostics: _showDiagnostics,
         onCancel: _editing
             ? () {
                 setState(() => _editing = false);
@@ -2057,8 +2097,13 @@ class _SearchWindowState extends State<SearchWindow> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _editScopes,
+              trailing: _loadingLocations
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.chevron_right),
+              onTap: _loadingLocations ? null : _editScopes,
             ),
 
             for (final s in _scopes)
@@ -2079,6 +2124,13 @@ class _SearchWindowState extends State<SearchWindow> {
               ),
             ListTile(
               title: const Text('Content locations and file types'),
+              subtitle: Text(
+                _contentStatus == null
+                    ? 'Checking content settings…'
+                    : contentOn
+                    ? 'Search inside files is on'
+                    : 'Search inside files is off. Open Indexing to turn it on.',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => setState(() => _section = 3),
             ),
@@ -2110,6 +2162,11 @@ class _SearchWindowState extends State<SearchWindow> {
             ),
 
             const Divider(),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('View or export diagnostics'),
+              onTap: _showDiagnostics,
+            ),
             ..._contentSettings(),
           ],
         ),
@@ -2240,7 +2297,7 @@ class _SearchWindowState extends State<SearchWindow> {
         ),
         _ => const ListTile(
           leading: Icon(Icons.layers_outlined),
-          title: Text('iSearch  1.3.0-rc.4'),
+          title: Text('iSearch  1.3.0-rc.7'),
           subtitle: Text(
             'Windows preview · Local search with EmbeddingGemma 2\nMeaning search may miss relevant pages. Video and sound use samples.',
           ),
@@ -2625,7 +2682,7 @@ class _SearchWindowState extends State<SearchWindow> {
           ListTile(
             title: const Text('AI processor'),
             subtitle: Text(
-              'Choose a preferred device. Actual use depends on installed models and drivers.\n'
+              'Auto and GPU preferred try CUDA when installed, then Vulkan. CPU is the fallback.\n'
               '${status.cpuPassages + status.gpuPassages == 0 ? 'Document embeddings · waiting for work' : 'Last used for documents · ${status.activeProcessor}'}'
               '${status.visualProcessor == null ? '' : '\nPhoto and video frames · ${status.visualProcessor}'}'
               '${status.videoDecoder == null ? '' : '\nVideo decoding · ${status.videoDecoder}'}'
@@ -2642,7 +2699,7 @@ class _SearchWindowState extends State<SearchWindow> {
                 const DropdownMenuItem(value: 'cpu', child: Text('CPU')),
                 const DropdownMenuItem(
                   value: 'gpu',
-                  child: Text('GPU (Windows choice)'),
+                  child: Text('GPU preferred'),
                 ),
                 if (status.cudaBundled || status.processor == 'cuda')
                   DropdownMenuItem(
@@ -2659,9 +2716,10 @@ class _SearchWindowState extends State<SearchWindow> {
               ],
             ),
           ),
-          if (status.processor == 'cuda')
+          if (status.processor != 'cpu' &&
+              (status.cudaBundled || status.vulkanBundled))
             ListTile(
-              title: const Text('CUDA indexing power'),
+              title: const Text('GPU indexing power'),
               subtitle: Text(
                 status.cudaPausedForPower
                     ? 'Background indexing paused on battery or in Windows Battery Saver.'
@@ -2685,13 +2743,14 @@ class _SearchWindowState extends State<SearchWindow> {
                 ],
               ),
             ),
-          if (status.processor == 'cuda' &&
+          if (status.processor != 'cpu' &&
+              (status.cudaBundled || status.vulkanBundled) &&
               status.cudaPower == CudaPowerMode.full)
             ListTile(
-              title: const Text('CUDA batch size'),
+              title: const Text('GPU batch size'),
               subtitle: Text(
                 'Up to ${status.cudaBatchLimit} document passages per batch.\n'
-                '${status.cudaLastBatch == null ? 'No CUDA batch submitted this session.' : 'Latest CUDA batch had ${status.cudaLastBatch} passages.'}',
+                '${status.cudaLastBatch == null ? 'No GPU batch submitted this session.' : 'Latest GPU batch had ${status.cudaLastBatch} passages.'}',
               ),
               trailing: DropdownButton<int>(
                 value: status.cudaFullBatch,

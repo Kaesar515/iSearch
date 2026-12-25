@@ -170,7 +170,28 @@ final class MetadataSession {
       );
       _transaction(() {
         _migrate();
-        ContentCatalog(_db).install();
+        final catalog = ContentCatalog(_db)..install();
+        // Older versions queued each revoked file as a physical deletion.
+        // Keep real tombstones under current roots, including offline drives.
+        final roots = scopes;
+        if (roots.isNotEmpty &&
+            roots.length <= 32 &&
+            catalog.changeEnd > 10000 &&
+            _db
+                .select('SELECT 1 FROM content_change LIMIT 1 OFFSET 10000')
+                .isNotEmpty &&
+            _db
+                .select('SELECT 1 FROM file_entry LIMIT 1 OFFSET 10000')
+                .isEmpty) {
+          final ranges = List.filled(
+            roots.length,
+            '(path >= ? AND path < ?)',
+          ).join(' OR ');
+          _db.execute(
+            'DELETE FROM content_change WHERE NOT ($ranges) AND NOT EXISTS (SELECT 1 FROM file_entry f WHERE f.path=content_change.path)',
+            [for (final scope in roots) ..._descendants(scope.root)],
+          );
+        }
       });
       _loadExclusions();
       paused = _db.select('SELECT paused FROM settings').single['paused'] == 1;
@@ -465,8 +486,22 @@ final class MetadataSession {
               (scope) =>
                   !_exclusions.any((stored) => _sameScope(scope, stored)),
             ));
+    final clock = Stopwatch()..start();
+    var scopeMs = 0, purgeMs = 0, removed = 0;
     _transaction(() {
-      for (final stored in _grants()) {
+      final original = _grants();
+      final retained = original
+          .where((g) => verified.any((s) => _sameScope(s, g.scope)))
+          .length;
+      final revoke = retained < original.length || exclusionsChanged;
+      if (revoke) {
+        // Scope changes invalidate the old feed. Seed the remaining rows
+        // atomically and resume ordinary deletion events before commit.
+        _db.execute('DROP TRIGGER IF EXISTS content_file_removed');
+        _db.execute('DELETE FROM content_change');
+        if (retained == 0) _db.execute('DELETE FROM scope_entry');
+      }
+      for (final stored in original) {
         if (!verified.any((scope) => _sameScope(scope, stored.scope))) {
           _db.execute('DELETE FROM scope WHERE id = ?', [stored.id]);
         }
@@ -501,8 +536,32 @@ final class MetadataSession {
       if (prepareContents != null) {
         ContentCatalog(_db).setDefault(prepareContents);
       }
-      _purgeOrphans();
+      scopeMs = clock.elapsedMilliseconds;
+      if (revoke) {
+        if (retained == 0) {
+          _db.execute('DELETE FROM file_entry');
+        } else {
+          _purgeOrphans();
+        }
+        removed = _db.updatedRows;
+        purgeMs = clock.elapsedMilliseconds - scopeMs;
+        ContentCatalog(_db).install();
+        _db.execute(
+          'UPDATE content_catalog SET identity=lower(hex(randomblob(16))), seed_end=coalesce((SELECT max(id) FROM file_entry),0)',
+        );
+      }
     });
+    try {
+      recordIndexEvent('locations-saved', {
+        'durationMs': clock.elapsedMilliseconds,
+        'scopeMs': scopeMs,
+        'purgeMs': purgeMs,
+        'removedEntries': removed,
+        'locations': verified.length,
+      });
+    } catch (_) {
+      /* A committed save stays successful if diagnostics fail. */
+    }
     _loadExclusions();
     _coverage = null;
     _scopeRevision++;

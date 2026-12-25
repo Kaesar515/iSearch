@@ -14,7 +14,7 @@ Try **database normalization**. A filename can appear first, followed by passage
 | Words | A name or words inside an indexed document |
 | Smart search | The idea, scene or sound, when local models are available |
 
-**Windows x64 preview · 1.3.0-rc.4** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.4) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
+**Windows x64 preview · 1.3.0-rc.7** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.7) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
 
 ## Watch a real search
 
@@ -68,9 +68,9 @@ In a historical test with 30 book questions, the correct book appeared in the fi
 
 ## Getting started
 
-**RC-04 Windows preview.** To update a standard installation, close iSearch and run the new installer directly. Your indexes and settings stay in place. Uninstalling first will erase prepared data once RC-04 is installed.
+**Updating to RC7.** Close iSearch in every Windows account and run Setup directly. It checks the existing installation folder, including supported custom locations on local drives. Keep the existing installation in place to preserve your settings and prepared index.
 
-**Removing RC-04.** Windows will ask before removing the program, its indexing service and recognized search data across standard local profiles. The cleanup helper never uses your indexed locations as deletion targets. It leaves unfamiliar files, links and busy databases alone. If a folder cannot be cleaned safely, setup reports it. Custom development profiles stay separate.
+**Removing iSearch.** Windows will ask before removing the program, its indexing service and recognized search data across standard local profiles. The cleanup helper never uses your indexed locations as deletion targets. It leaves unfamiliar files, links and busy databases alone. If a folder cannot be cleaned safely, setup reports it. Custom development profiles stay separate.
 
 **Before installing.** Setup requires administrator permission. This preview is unsigned. Upgrade and removal tests used simulated services. Live Windows service checks remain open.
 
@@ -133,7 +133,7 @@ iSearch is a free, independent Windows project maintained by [Ali Ajib](https://
 
 ## Terms and privacy
 
-Read the [installation terms and full license](docs/legal/Terms.txt) and [privacy notice](docs/legal/Privacy.txt) in English or German. Setup built from this source requires interactive acceptance before installation or upgrade. It cannot run silently. The earlier RC4 download retains its original license screen. Assistant sharing remains a separate choice.
+Read the [installation terms and full license](docs/legal/Terms.txt) and [privacy notice](docs/legal/Privacy.txt) in English or German. RC7 Setup requires interactive acceptance before installation or upgrade. It cannot run silently. The earlier RC4 download retains its original license screen. Assistant sharing remains a separate choice.
 
 ## License
 

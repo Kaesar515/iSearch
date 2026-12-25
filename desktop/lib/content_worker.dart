@@ -311,6 +311,7 @@ final class _ContentService {
   bool _cudaVerified = false;
   bool _cudaFailed = false;
   bool _autoCudaFailed = false;
+  bool _alternateVulkan = false;
   int? _cudaReducedBatch;
   bool _limitedPower = false;
   int _cudaLargestBatch = 0;
@@ -354,6 +355,7 @@ final class _ContentService {
   int _checked = 0;
   bool _checkingFiles = false;
   int _fileChecksDone = 0;
+  int? _firstCatalogBatchMs;
   int? _fileChecksTotal;
   int _fileCheckPass = 0;
   int _skipped = 0;
@@ -400,8 +402,9 @@ final class _ContentService {
   String? get _accelerator => switch (_processor) {
     'cuda' => 'cuda',
     'vulkan' => 'vulkan',
-    'auto' when !_autoCudaFailed && _hasCuda && _hasCudaDriver => 'cuda',
-    'auto' when _hasVulkan => 'vulkan',
+    'auto' ||
+    'gpu' when !_autoCudaFailed && _hasCuda && _hasCudaDriver => 'cuda',
+    'auto' || 'gpu' when _hasVulkan => 'vulkan',
     _ => null,
   };
   bool get _useCuda => _accelerator != null && !_cudaFailed;
@@ -409,12 +412,11 @@ final class _ContentService {
       CudaPowerMode.fromPreference(_index.setting('cuda-power'));
   int get _cudaFullBatch =>
       CudaPowerMode.fullBatchFromPreference(_index.setting('cuda-batch'));
-  int get _cudaBatchSize => _accelerator == 'vulkan'
-      ? 32
-      : _cudaReducedBatch ??
-            (_cudaPower == CudaPowerMode.full
-                ? _cudaFullBatch
-                : _cudaPower.batchSize);
+  int get _cudaBatchSize =>
+      _cudaReducedBatch ??
+      (_cudaPower == CudaPowerMode.full
+          ? _cudaFullBatch
+          : _cudaPower.batchSize);
   bool get _cudaPausedForPower => _accelerator != null && _limitedPower;
   bool get _stopScan => _cancelled || _cudaPausedForPower;
   bool get _useCudaForSearch => _useCuda && _index.hasVectors(cuda: true);
@@ -542,6 +544,8 @@ final class _ContentService {
       skipped: _skipped,
       elapsedMs: _timer.elapsedMilliseconds,
       stageMs: {
+        if (_firstCatalogBatchMs != null)
+          'firstCatalogBatch': _firstCatalogBatchMs!,
         'extract': _extractTimer.elapsedMilliseconds,
         'encode': _embedTimer.elapsedMilliseconds,
         'write': _writeTimer.elapsedMilliseconds,
@@ -625,7 +629,7 @@ final class _ContentService {
       case 'cuda-power':
         final mode = CudaPowerMode.fromPreference(argument as String?);
         if (mode.name != argument)
-          throw const FormatException('Choose a CUDA power mode.');
+          throw const FormatException('Choose a GPU power mode.');
         if (mode == _cudaPower) return null;
         final previousBatch = _cudaBatchSize;
         _index.save('cuda-power', mode.name);
@@ -667,6 +671,7 @@ final class _ContentService {
         _gpuRejected = false;
         _cudaFailed = false;
         _autoCudaFailed = false;
+        _alternateVulkan = false;
         _cudaReducedBatch = null;
         _visionFailed = false;
         _visionGpuFailed = false;
@@ -866,7 +871,7 @@ final class _ContentService {
   }
 
   Future<void> _applyCudaSettings(int previousBatch) async {
-    if (_processor != 'cuda') return;
+    if (_accelerator == null) return;
     _cudaReducedBatch = null;
     if (previousBatch != _cudaBatchSize || _cudaFailed) {
       _searchGeneration++;
@@ -1192,16 +1197,24 @@ final class _ContentService {
       }
       if (generation != _processorRevision) return null;
       load.start();
+      _processorNote = vulkan
+          ? 'Starting Vulkan. First use may take a minute.'
+          : 'Starting NVIDIA CUDA…';
       candidate = await CudaEmbeddingWorker.start(
         runtime,
         batchSize: _cudaBatchSize,
         vulkan: vulkan,
+        alternate: vulkan && _alternateVulkan,
       );
       if (generation != _processorRevision) return null;
       _startingCuda = candidate;
       await candidate.waitUntilReady();
       if (vulkan) await candidate.embed(['task: search result | query: setup']);
       if (generation != _processorRevision) return null;
+      _processorNote =
+          'Using ' +
+          (candidate.adapter ?? 'NVIDIA CUDA') +
+          ' for document indexing.';
       _cuda = candidate;
       return candidate;
     } on TimeoutException {
@@ -1222,17 +1235,16 @@ final class _ContentService {
     }
   }
 
-  void _cudaFallback(String reason) {
+  void _cudaFallback(String reason, {int batch = 0}) {
     final backend = _accelerator == 'vulkan' ? 'Vulkan' : 'CUDA';
     _index.preparationEvent(
       'embedding-${backend.toLowerCase()}-$reason',
       '',
-      '',
-      0,
+      batch == 0 ? '' : 'batch',
+      batch,
       1,
     );
     final retrySmaller =
-        backend == 'CUDA' &&
         _cudaBatchSize > CudaPowerMode.full.batchSize &&
         reason != 'missing-runtime' &&
         reason != 'model-verification';
@@ -1240,11 +1252,25 @@ final class _ContentService {
     if (retrySmaller) {
       _cudaReducedBatch = CudaPowerMode.full.batchSize;
       _processorNote =
-          'CUDA reduced its batch size to $_cudaReducedBatch ($reason).';
+          '$backend reduced its batch size to $_cudaReducedBatch ($reason).';
       _maybeScan(force: true);
       return;
     }
-    if (_processor == 'auto' && backend == 'CUDA' && _hasVulkan) {
+    if (backend == 'Vulkan' &&
+        !_alternateVulkan &&
+        reason != 'missing-runtime' &&
+        reason != 'model-verification') {
+      _alternateVulkan = true;
+      _cudaReducedBatch = null;
+      _processorNote =
+          'Vulkan could not continue ($reason). Checking another adapter.';
+      return;
+    }
+    if ((_processor == 'auto' || _processor == 'gpu') &&
+        backend == 'CUDA' &&
+        _hasVulkan &&
+        reason != 'model-verification') {
+      _cudaReducedBatch = null;
       _autoCudaFailed = true;
       _processorNote = 'CUDA could not continue ($reason). Trying Vulkan.';
       return;
@@ -1259,6 +1285,7 @@ final class _ContentService {
   Future<GpuEmbeddingWorker?> _qualifiedGpu(EmbeddingEngine cpu) async {
     if (_gpu case final existing?) return existing;
     if (_gpuRejected ||
+        _accelerator != null ||
         _processor == 'cpu' ||
         _processor == 'cuda' ||
         _processor == 'vulkan' ||
@@ -1319,7 +1346,8 @@ final class _ContentService {
           '${candidate.backend} · GPU check ${(gpuUs / 1000).toStringAsFixed(1)} ms per passage';
       return candidate;
     } catch (_) {
-      if (revision == _processorRevision && !_cancelled) _fallbackToCpu();
+      if (revision == _processorRevision && !_cancelled)
+        _fallbackToCpu('verification');
       return null;
     } finally {
       if (_startingGpu == candidate) _startingGpu = null;
@@ -1327,11 +1355,12 @@ final class _ContentService {
     }
   }
 
-  void _fallbackToCpu() {
+  void _fallbackToCpu(String stage) {
+    _index.preparationEvent('embedding-windows-$stage-failed', '', '', 0, 1);
     _stopGpu();
     _gpuRejected = true;
     _activeProcessor = 'CPU';
-    _processorNote = 'The GPU could not finish. Content indexing is using CPU.';
+    _processorNote = 'Windows GPU $stage failed. Using CPU.';
   }
 
   Future<Float32List> _embedForIndex(String text, EmbeddingEngine cpu) async {
@@ -1346,7 +1375,8 @@ final class _ContentService {
           return vector;
         }
       } catch (_) {
-        if (revision == _processorRevision && !_cancelled) _fallbackToCpu();
+        if (revision == _processorRevision && !_cancelled)
+          _fallbackToCpu('encode');
       }
     }
     _activeProcessor = 'CPU';
@@ -1420,6 +1450,7 @@ final class _ContentService {
     _acceleratorVerifyMs = 0;
     _acceleratorLoadMs = 0;
     final filePass = ++_fileCheckPass;
+    _firstCatalogBatchMs = null;
     _fileChecksDone = 0;
     _fileChecksTotal = null;
     _engineFailed = false;
@@ -1577,6 +1608,7 @@ final class _ContentService {
           }
         } finally {
           if (_fileChecksDone != before) {
+            _firstCatalogBatchMs ??= _timer.elapsedMilliseconds;
             if (changes) {
               _index.save('${prefix}changes-after', '$changeAfter');
             } else {
@@ -2165,17 +2197,46 @@ final class _ContentService {
     }
     if (pending.isEmpty) return;
     if (pending.length > _cudaLargestBatch) _cudaLargestBatch = pending.length;
-    if (worker.adapter == null) _cudaLastBatch = pending.length;
+    _cudaLastBatch = pending.length;
     final slice = Stopwatch()..start();
     final List<Float32List> vectors;
     _embedTimer.start();
     try {
-      vectors = await worker.embed(pending.map(_documentPrompt).toList());
-    } catch (error) {
-      if (generation == _processorRevision && !_cancelled) {
-        _cudaFallback(
-          error is TimeoutException ? 'batch-timeout' : 'batch-failed',
+      final backend = worker.adapter == null ? 'cuda' : 'vulkan';
+      var splits = 0;
+      vectors = await embedWithRecovery(
+        pending.map(_documentPrompt).toList(),
+        worker.embed,
+        cancelled: () => generation != _processorRevision || _stopScan,
+        retry: (size, status) {
+          splits++;
+          _index.preparationEvent(
+            'embedding-$backend-retry-http-$status',
+            '',
+            'batch',
+            size,
+            1,
+          );
+        },
+      );
+      if (splits > 0)
+        _index.preparationEvent(
+          'embedding-$backend-recovered',
+          '',
+          'batch',
+          pending.length,
+          splits,
         );
+    } catch (error) {
+      if (generation == _processorRevision && !_stopScan) {
+        final reason = switch (error) {
+          TimeoutException() => 'batch-timeout',
+          EmbeddingHttpError(:final status) => 'batch-http-$status',
+          FormatException() => 'batch-invalid-vector',
+          SocketException() => 'batch-connection',
+          _ => 'batch-worker-failure',
+        };
+        _cudaFallback(reason, batch: pending.length);
       }
       return;
     } finally {

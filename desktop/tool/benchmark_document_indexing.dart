@@ -22,12 +22,15 @@ Map<String, int?> latency(List<int> samples) {
 Future<void> main(List<String> arguments) async {
   if (arguments.length < 2 || arguments.length > 3) {
     throw ArgumentError(
-      'Pass the Windows runtime, CPU or CUDA, and optionally the number of eight-page PDFs.',
+      'Pass the Windows runtime, CPU, Auto, GPU, Vulkan or CUDA, and optionally the number of eight-page PDFs.',
     );
   }
   final runtime = p.absolute(arguments[0]);
   final processor = arguments[1].toLowerCase();
-  check(processor == 'cpu' || processor == 'cuda', 'Select CPU or CUDA.');
+  check(
+    ['cpu', 'cuda', 'vulkan', 'auto', 'gpu'].contains(processor),
+    'Select CPU, Auto, GPU, Vulkan or CUDA.',
+  );
   final pdfs = arguments.length == 3 ? int.parse(arguments[2]) : 48;
   check(pdfs >= 4, 'Use at least four PDFs.');
   final scratch = Directory.current.createTempSync('.benchmark-document-');
@@ -79,7 +82,7 @@ Future<void> main(List<String> arguments) async {
       scope,
     ], []);
     await service.request<void>('processor', processor);
-    if (processor == 'cuda') await service.request<void>('cuda-power', 'full');
+    if (processor != 'cpu') await service.request<void>('cuda-power', 'full');
     final elapsed = Stopwatch()..start();
     await service.request<void>('enable');
     final wordMs = <int>[];
@@ -128,8 +131,8 @@ Future<void> main(List<String> arguments) async {
       'The corpus must have complete word and meaning coverage: ${status.preparationOutcomes}.',
     );
     check(
-      processor != 'cuda' || status.cudaPassages == status.passages,
-      'CUDA must encode the full corpus.',
+      processor == 'cpu' || status.gpuPassages == status.passages,
+      'The requested GPU must encode the full corpus.',
     );
     for (var i = 0; i < 10; i++) {
       final timer = Stopwatch()..start();
@@ -162,6 +165,9 @@ Future<void> main(List<String> arguments) async {
     stdout.writeln(
       jsonEncode({
         'processor': status.activeProcessor,
+        'gpu': status.gpuPassages,
+        'cpu': status.cpuPassages,
+        'power': status.cudaPower.name,
         'files': status.files,
         'pdfPages': pdfs * 8,
         'sourceBytes': bytes,

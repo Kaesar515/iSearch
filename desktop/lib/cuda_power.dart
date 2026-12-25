@@ -15,7 +15,7 @@ enum CudaPowerMode {
   }
 
   static CudaPowerMode fromPreference(String? value) =>
-      values.where((mode) => mode.name == value).firstOrNull ?? quiet;
+      values.where((mode) => mode.name == value).firstOrNull ?? balanced;
 
   Duration pacing(Duration elapsed) => switch (this) {
     quiet => Duration(milliseconds: (elapsed.inMilliseconds ~/ 2).clamp(2, 60)),

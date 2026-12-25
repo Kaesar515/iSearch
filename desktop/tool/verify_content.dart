@@ -1245,7 +1245,7 @@ Future<void> main(List<String> arguments) async {
     return;
   }
   if (arguments.length == 2 && arguments[0] == '--cuda-power') {
-    await verifyCudaPower(arguments[1]);
+    await verifyCudaPower(p.absolute(arguments[1]));
     return;
   }
   if (arguments.length == 3 && arguments[0] == '--cuda') {
