@@ -14,6 +14,33 @@ Try **database normalization**. A filename can appear first, followed by passage
 
 **Windows x64 preview · 1.3.0-rc.4** · [Windows installer](https://github.com/Kaesar515/iSearch/releases/tag/v1.3.0-rc.4) · [Build on Windows](docs/engineering/BuildGuide.md) · [See the results](docs/evaluation/Results.md)
 
+## Watch a real search
+
+[**Watch or download the 2:01 demo (MP4, 122 MiB)**](https://github.com/Kaesar515/iSearch/releases/download/v1.3.0-rc.4/isearch-demo.mp4)
+
+The project author recorded an ordinary search session at **normal speed** using a folder with about **30 GB** of material. This shows the author's local build in use. The recording is a separate download alongside the Windows preview. The installer and the recording may show different versions.
+
+### What was searchable in that folder?
+
+| Type | Detected | Searchable by words | Searchable by meaning |
+|---|---:|---:|---:|
+| Documents | 707 | 629 | 668 |
+| Photos | 1,529 | — | 1,508 |
+| Recordings | 3 | — | 3 |
+| Videos | 91 | — | 91 |
+| **Total** | **2,330** | **629 documents** | **2,270 (97.4%)** |
+
+**Coverage measures how much was indexed.** It does not tell you how often a search returns the right answer. All 330,992 extracted passages were ready for meaning search, yet 60 detected items were still unavailable to meaning search. A scanned PDF can be searchable as a page image even when it has no searchable words.
+
+<details>
+<summary>See the indexing screen and preparation details</summary>
+
+![Index status for the demo folder, showing 39 image-only PDFs, 2 empty documents and 37 documents with preparation errors](assets/index-coverage.png)
+
+The document diagnostics describe the files already counted above. A dash means the screen did not report word coverage for that type.
+
+</details>
+
 ## Where iSearch helps
 
 - **You remember pieces of a filename.** Try `river castle` to find `castle_river.jpg`. The app looks up names in a local index instead of walking every folder each time.
@@ -51,24 +78,50 @@ Choose **Full** for local AI with CPU support and Vulkan acceleration for text e
 
 Files are processed locally. The optional assistant bridge can share results outside the app when you enable it. [What can leave the PC?](docs/architecture/SecurityDesign.md)
 
+## Search from an AI assistant
+
+A compatible desktop assistant can use **Model Context Protocol (MCP)** to search your local index. For example, ask it to find the lecture that explains database normalization and return the filename and page. Open the source in iSearch to check the match.
+
+1. Open **Settings → AI integrations → Connect an AI assistant → Set up**. Choose a folder you are comfortable sharing. Leave excerpts off unless the assistant needs text.
+2. Select **Start sharing**, then **Copy connection path**. In a client that supports local MCP over standard input and output, use `ISearchMcp.exe` from the installation folder as the command. Pass the copied connection file path as its single argument. Keep iSearch open.
+3. Choose **Stop sharing** when finished. Sessions expire after one hour at most. Use a fresh connection path for a new session.
+
+**Keep the connection file private.** It contains an access token. A cloud assistant may send filenames, match locations and any enabled excerpts to its provider. Revoking access cannot take back data already sent. Never paste the connection file into a chat or issue. [Sharing and security](docs/architecture/SecurityDesign.md)
+
 ## How it works
 
+The service tracks file changes. The desktop app prepares content separately, so you can find filenames while document and media indexing continues.
+
 ```mermaid
-flowchart LR
-  Q[One search box] --> N[File names]
-  Q --> W[Document words]
-  Q --> M[Meaning]
-  N --> R[Results]
+flowchart TB
+  subgraph prep["On your PC · background indexing"]
+    F["Selected locations"] --> S["Windows service · NTFS changes"]
+    S --> N["Filename index"]
+    N --> C["Optional content preparation"]
+    C --> W["Document words"]
+    C --> M["Local AI · text, images and media"]
+  end
+  subgraph query["When you search"]
+    Q["One search box"] --> R["Look up matches for the chosen mode"]
+    R --> P["Rank and group by file"]
+    P --> V["Preview the page, passage or media"]
+  end
+  N --> R
   W --> R
   M --> R
-  R --> P[Inspect a page or frame]
 ```
+
+**Filename** checks names. **Words** adds indexed text. **Smart search** can also compare meaning. A result can arrive before all three searches finish.
 
 The engineering question was simple. Can we put the right file **and the right page** in the first three results? Real documents proved harder than generated examples. We publish the [test method](docs/evaluation/Methodology.md) and [measured limits](docs/evaluation/Results.md) so you can judge the tradeoffs.
 
 - **Product** · [Use cases](docs/analysis/UseCases.md) · [Requirements](docs/analysis/Requirements.md) · [Domain model](docs/analysis/DomainModel.md)
 - **Design** · [Architecture](docs/architecture/SystemArchitecture.md) · [UML](docs/architecture/UmlDiagrams.md) · [Database](docs/architecture/DatabaseDesign.md)
 - **Engineering** · [Search algorithms](docs/architecture/SearchAlgorithms.md) · [Design decisions](docs/architecture/DecisionRegister.md)
+
+## Terms and privacy
+
+Read the [installation terms and full license](docs/legal/Terms.txt) and [privacy notice](docs/legal/Privacy.txt) in English or German. Setup built from this source requires interactive acceptance before installation or upgrade. It cannot run silently. The earlier RC4 download retains its original license screen. Assistant sharing remains a separate choice.
 
 ## License
 

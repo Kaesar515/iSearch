@@ -1,0 +1,37 @@
+﻿iSearch for Windows | Privacy notice | Version 1.0
+English • Deutsch unten
+
+This page explains data use. Continuing does not grant consent to share anything.
+
+On your PC
+The shared Windows service reads NTFS metadata and file changes. The app builds a searchable catalog for selected locations. Content search can read supported documents, photos, recordings and video, and store extracted passages, match positions and numerical representations of content. An index can reveal sensitive material even when an original is unavailable. Use a protected account and select only folders you need.
+
+The standard data folder is %LOCALAPPDATA%\IntelligentLocalSearch. Settings, index data, optional search history and diagnostic events can remain after you close iSearch. The GPU helper may use a private connection on this PC. Ordinary search and local AI run locally. They do not require sending your files or queries to the project maintainer.
+
+Your choices
+Review saved scope after updates. Pausing indexing stops new work but does not erase stored content. Narrowing content preparation can retain previous embeddings. Use Settings to clear recent searches or turn off and clear saved contents. Filename search has its own index. Uninstall attempts to remove recognized app data across standard Windows profiles. Locked or unfamiliar items, separate development profiles, exports and backups may remain.
+
+Optional external assistants
+Sharing is off until you start a session. Choose one folder or all search locations. A compatible client can request filenames and match locations, plus short text excerpts or comparison data if enabled. A cloud client can send this information elsewhere under its own policies. Keep the connection file secret. Use Stop sharing or let the session expire after at most one hour. This cannot recall data already sent.
+
+Support and diagnostics
+Review logs before copying or exporting them. Never post private files, connection files, paths or unredacted logs in public issues. GitHub handles visits, downloads and submissions under its own privacy statement. Public reports may be copied or retained. The project maintainer can read what you voluntarily submit to the project. For a public project question use https://github.com/Kaesar515/iSearch/issues without personal details. Use GitHub's privacy channels for GitHub account data. If a third party processes your information, check its notice for contact, retention and your rights.
+
+────────────────────────────────
+iSearch für Windows | Datenschutzhinweise | Version 1.0
+
+Diese Seite informiert über die Datennutzung. Mit „Weiter“ erteilen Sie keine Einwilligung zur Weitergabe.
+
+Auf Ihrem PC
+Der gemeinsame Windows-Dienst liest NTFS-Metadaten und Dateiänderungen. Die App erstellt einen Katalog für die ausgewählten Orte. Die Inhaltssuche kann unterstützte Dokumente, Fotos, Aufnahmen und Videos lesen und Textauszüge, Fundstellen und numerische Darstellungen der Inhalte speichern. Selbst bei nicht verfügbaren Originalen kann der Index sensible Informationen enthalten. Schützen Sie Ihr Konto und wählen Sie nur benötigte Ordner aus.
+
+Der Standardordner ist %LOCALAPPDATA%\IntelligentLocalSearch. Einstellungen, Indizes, optionaler Suchverlauf und Diagnoseereignisse können nach dem Schließen bestehen bleiben. Der GPU-Hilfsprozess kann eine lokale Verbindung auf diesem PC nutzen. Die normale Suche und lokale KI arbeiten auf dem Gerät. Eine Übermittlung Ihrer Dateien oder Anfragen an den Projektbetreiber ist dafür nicht erforderlich.
+
+Ihre Möglichkeiten
+Prüfen Sie nach Updates die gespeicherten Suchorte. Pausieren löscht keine Daten. Eine kleinere Auswahl für die Inhaltsaufbereitung kann frühere Vektoren beibehalten. In den Einstellungen können Sie den Verlauf löschen oder die Inhaltssuche ausschalten und gespeicherte Inhalte löschen. Die Dateinamensuche nutzt einen eigenen Index. Die Deinstallation versucht, erkannte App-Daten aller Windows-Standardprofile zu entfernen. Gesperrte oder unbekannte Einträge, separate Entwicklungsprofile, Exporte und Sicherungen können erhalten bleiben.
+
+Externe Assistenten
+Erst mit dem Start einer Sitzung aktivieren Sie die Freigabe. Wählen Sie einen Ordner oder alle Suchorte. Ein kompatibler Client kann Dateinamen und Fundstellen sowie bei entsprechender Freigabe kurze Textauszüge oder Vergleichsdaten abrufen. Ein Cloud-Client kann diese Daten nach eigenen Regeln weitergeben. Halten Sie die Verbindungsdatei geheim. Beenden Sie die Freigabe oder lassen Sie sie nach spätestens einer Stunde auslaufen. Bereits übermittelte Daten lassen sich dadurch nicht zurückholen.
+
+Support und Diagnose
+Prüfen Sie Protokolle vor dem Kopieren oder Exportieren. Veröffentlichen Sie keine privaten Dateien, Verbindungsdateien, Pfade oder ungeschwärzten Protokolle. Für Besuche, Downloads und Beiträge bei GitHub gilt die dortige Datenschutzerklärung. Öffentliche Beiträge können kopiert oder gespeichert werden. Der Projektbetreiber kann Ihre freiwilligen Beiträge lesen. Öffentliche Projektfragen ohne persönliche Angaben können Sie unter https://github.com/Kaesar515/iSearch/issues stellen. Wenden Sie sich bei GitHub-Kontodaten an den Datenschutzkontakt von GitHub. Bei Verarbeitung durch Dritte finden Sie Kontakt, Speicherdauer und Rechte in deren Datenschutzhinweisen.

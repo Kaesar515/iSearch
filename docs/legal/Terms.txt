@@ -1,0 +1,178 @@
+﻿iSearch for Windows | Installation terms | Version 1.0
+English • Deutsch unten • Full license below
+
+Read before installing or updating. Choose “I accept” only if you agree to these terms and the PolyForm Noncommercial license below. Decline and cancel to leave the existing installation unchanged. A separate privacy notice follows. Accepting does not authorize assistant sharing or consent to optional processing.
+
+1. Permission and license
+Install only where you have permission to change the PC and run a shared service. If acting for someone else, make sure you have authority. The full license below governs the original software. Its definition of permitted use includes specific institutional exceptions. Ask the licensor before commercial use outside that license. Dependencies, models and other third-party materials retain their own licenses. See third-party-notices in the installation folder. This notice does not change those licenses or narrow rights under them.
+
+2. Before you continue
+This is preview software. Setup requires administrator rights, installs or updates a shared Windows indexing service and may start it before copying program files. Close iSearch in every account first. Back up important data. Updates are intended to retain settings and indexes. Uninstall can remove the service and recognized iSearch data across standard local profiles, including search history and indexes. The original files you searched are not uninstall targets.
+
+3. Search and sharing
+Only index or share material you are entitled to process. Respect other people's privacy, confidentiality and copyright. Start with a small folder. Local indexes and previews may contain sensitive information. External assistants can send results to their providers. Review the privacy notice and provider terms before enabling this feature.
+
+4. Reliability and responsibility
+Use the preview at your own risk to the extent allowed by law. Indexing uses storage, energy and processor resources. Some files cannot be processed. Results, AI matches and page references can be incomplete, outdated or incorrect. Check the original before relying on a result. Do not use the index as a backup or as the sole basis for important decisions.
+
+The license's warranty and liability exclusions apply only as far as the law permits. Nothing here excludes or limits liability for intent, gross negligence, injury to life, body or health, mandatory product liability or any other liability that cannot lawfully be restricted. Mandatory consumer rights remain unaffected.
+
+Project: Kaesar515 • https://github.com/Kaesar515/iSearch
+Copies after installation: Terms.txt, Privacy.txt and LICENSE.txt.
+
+────────────────────────────────
+iSearch für Windows | Installationsbedingungen | Version 1.0
+
+Bitte vor Installation oder Update lesen. Wählen Sie „Ich akzeptiere“ nur, wenn Sie diesen Bedingungen und der unten stehenden PolyForm-Noncommercial-Lizenz zustimmen. Bei Ablehnung brechen Sie die Installation ab. Die bisherige Installation bleibt dann unverändert. Die Datenschutzhinweise folgen separat. Die Annahme erteilt keine Freigabe für KI-Assistenten und keine Einwilligung in optionale Datenverarbeitung.
+
+1. Berechtigung und Lizenz
+Installieren Sie iSearch nur, wenn Sie den PC ändern und einen gemeinsamen Dienst einrichten dürfen. Wenn Sie für andere handeln, benötigen Sie die entsprechende Befugnis. Die nachstehende englische Originallizenz regelt die Nutzung der eigenen Softwarebestandteile. Sie erlaubt unter anderem bestimmte Nutzungen durch Einrichtungen. Für kommerzielle Nutzungen außerhalb der Lizenz ist vorab eine gesonderte Erlaubnis erforderlich. Für Bibliotheken, Modelle und andere Drittbestandteile gelten deren eigene Lizenzen. Sie finden diese unter third-party-notices im Installationsordner. Die Hinweise ändern diese Lizenzen nicht und schränken die gewährten Rechte nicht ein.
+
+2. Vor der Installation
+Dies ist eine Vorabversion. Setup benötigt Administratorrechte, installiert oder aktualisiert einen gemeinsamen Windows-Indexdienst und kann ihn bereits vor dem Kopieren der Programmdateien starten. Schließen Sie iSearch zuvor in allen Konten. Sichern Sie wichtige Daten. Bei Updates sollen Einstellungen und Indizes erhalten bleiben. Die Deinstallation kann den Dienst und erkannte iSearch-Daten aller lokalen Standardprofile einschließlich Verlauf und Indizes entfernen. Die durchsuchten Originaldateien sind keine Löschziele.
+
+3. Suche und Freigabe
+Indexieren und teilen Sie nur Inhalte, die Sie verarbeiten dürfen. Beachten Sie Datenschutz, Vertraulichkeit und Urheberrechte. Beginnen Sie mit einem kleinen Ordner. Indizes und Vorschauen können sensible Daten enthalten. Externe Assistenten können Treffer an ihre Anbieter übermitteln. Lesen Sie vor einer Freigabe die Datenschutzhinweise und die Bedingungen des Anbieters.
+
+4. Zuverlässigkeit und Haftung
+Die Nutzung erfolgt auf eigenes Risiko, soweit gesetzlich zulässig. Die Indexierung benötigt Speicherplatz, Energie und Rechenleistung. Manche Dateien lassen sich nicht verarbeiten. Treffer, KI-Zuordnungen und Seitenangaben können unvollständig, veraltet oder falsch sein. Prüfen Sie die Originale. Der Index ersetzt weder ein Backup noch eine eigenständige Prüfung bei wichtigen Entscheidungen.
+
+Die Haftungs- und Gewährleistungsausschlüsse der Lizenz gelten nur im gesetzlich zulässigen Umfang. Unberührt bleiben die Haftung für Vorsatz, grobe Fahrlässigkeit, Verletzung von Leben, Körper oder Gesundheit, zwingende Produkthaftung sowie jede weitere gesetzlich nicht beschränkbare Haftung. Zwingende Verbraucherrechte bleiben bestehen.
+
+Projekt: Kaesar515 • https://github.com/Kaesar515/iSearch
+Nach der Installation: Terms.txt, Privacy.txt und LICENSE.txt.
+
+────────────────────────────────
+Full original license / Vollständige Originallizenz
+
+# PolyForm Noncommercial License 1.0.0
+
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
+
+## Acceptance
+
+In order to get any license under these terms, you must agree
+to them as both strict obligations and conditions to all
+your licenses.
+
+## Copyright License
+
+The licensor grants you a copyright license for the
+software to do everything you might do with the software
+that would otherwise infringe the licensor's copyright
+in it for any permitted purpose.  However, you may
+only distribute the software according to [Distribution
+License](#distribution-license) and make changes or new works
+based on the software according to [Changes and New Works
+License](#changes-and-new-works-license).
+
+## Distribution License
+
+The licensor grants you an additional copyright license
+to distribute copies of the software.  Your license
+to distribute covers distributing the software with
+changes and new works permitted by [Changes and New Works
+License](#changes-and-new-works-license).
+
+## Notices
+
+You must ensure that anyone who gets a copy of any part of
+the software from you also gets a copy of these terms or the
+URL for them above, as well as copies of any plain-text lines
+beginning with `Required Notice:` that the licensor provided
+with the software.  For example:
+
+> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
+
+## Changes and New Works License
+
+The licensor grants you an additional copyright license to
+make changes and new works based on the software for any
+permitted purpose.
+
+## Patent License
+
+The licensor grants you a patent license for the software that
+covers patent claims the licensor can license, or becomes able
+to license, that you would infringe by using the software.
+
+## Noncommercial Purposes
+
+Any noncommercial purpose is a permitted purpose.
+
+## Personal Uses
+
+Personal use for research, experiment, and testing for
+the benefit of public knowledge, personal study, private
+entertainment, hobby projects, amateur pursuits, or religious
+observance, without any anticipated commercial application,
+is use for a permitted purpose.
+
+## Noncommercial Organizations
+
+Use by any charitable organization, educational institution,
+public research organization, public safety or health
+organization, environmental protection organization,
+or government institution is use for a permitted purpose
+regardless of the source of funding or obligations resulting
+from the funding.
+
+## Fair Use
+
+You may have "fair use" rights for the software under the
+law. These terms do not limit them.
+
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of
+your licenses to anyone else, or prevent the licensor from
+granting licenses to anyone else.  These terms do not imply
+any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or
+contributes to infringement of any patent, your patent license
+for the software granted under these terms ends immediately. If
+your company makes such a claim, your patent license ends
+immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have
+violated any of these terms, or done anything with the software
+not covered by your licenses, your licenses can nonetheless
+continue if you come into full compliance with these terms,
+and take practical steps to correct past violations, within
+32 days of receiving notice.  Otherwise, all your licenses
+end immediately.
+
+## No Liability
+
+***As far as the law allows, the software comes as is, without
+any warranty or condition, and the licensor will not be liable
+to you for any damages arising out of these terms or the use
+or nature of the software, under any kind of legal claim.***
+
+## Definitions
+
+The **licensor** is the individual or entity offering these
+terms, and the **software** is the software the licensor makes
+available under these terms.
+
+**You** refers to the individual or entity agreeing to these
+terms.
+
+**Your company** is any legal entity, sole proprietorship,
+or other kind of organization that you work for, plus all
+organizations that have control over, are under the control of,
+or are under common control with that organization.  **Control**
+means ownership of substantially all the assets of an entity,
+or the power to direct its management and policies by vote,
+contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the
+software under these terms.
+
+**Use** means anything you do with the software requiring one
+of your licenses.

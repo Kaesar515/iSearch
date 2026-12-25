@@ -16,13 +16,22 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\desktop\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\intelligent_local_search.exe
-LicenseFile=..\LICENSE
+LicenseFile=..\docs\legal\Terms.txt
+InfoBeforeFile=..\docs\legal\Privacy.txt
 OutputBaseFilename=iSearch-1.3.0-rc.4-windows-x64
 Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
 MinVersion=10.0
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+[CustomMessages]
+english.TermsRequired=Read and accept the installation terms to continue.
+german.TermsRequired=Bitte lesen und akzeptieren Sie die Installationsbedingungen.
 [Messages]
+english.InfoBeforeLabel=Privacy notice. Continuing does not enable assistant sharing.
+german.InfoBeforeLabel=Datenschutzhinweise. Weiter aktiviert keine Freigabe für Assistenten.
 ReadyLabel1=Setup requires the shared iSearch NTFS service. Setup starts it before copying the app. Updates keep your index and preferences. Uninstall removes the service and iSearch data for all standard Windows profiles.
 ConfirmUninstall=Remove %1 and its Windows service?%n%nThis permanently deletes iSearch indexes, embeddings, settings and history for all standard users on this PC. Reinstalling will require indexing again. Your original files and folders are kept.%n%nClose iSearch in every account before continuing.
 [Types]
@@ -47,6 +56,8 @@ Source: "{#Bundle}\check\third-party-notices\vulkan\*"; DestDir: "{app}\third-pa
 Source: "{#Bundle}\core\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "{#Bundle}\contents\*"; DestDir: "{app}"; Components: contents; Flags: recursesubdirs ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"
+Source: "..\docs\legal\Terms.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\legal\Privacy.txt"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\iSearch"; Filename: "{app}\intelligent_local_search.exe"
 Name: "{commondesktop}\iSearch"; Filename: "{app}\intelligent_local_search.exe"; Tasks: desktopicon
@@ -65,6 +76,12 @@ function InitializeSetup: Boolean;
 var
   OldPath: String;
 begin
+  if WizardSilent then
+  begin
+    Log('Interactive acceptance required. Silent setup cancelled.');
+    Result := False;
+    Exit;
+  end;
   Result := True;
   if RegQueryStringValue(HKLM64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Kaesar515.iSearch_is1', 'InstallLocation', OldPath) and
      (CompareText(RemoveBackslashUnlessRoot(OldPath), ExpandConstant('{autopf}\iSearch')) <> 0) then
@@ -74,10 +91,20 @@ begin
   end;
 end;
 
+procedure InitializeWizard;
+begin
+  WizardForm.LicenseNotAcceptedRadio.Checked := True;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Code: Integer;
 begin
+  if WizardSilent or not WizardForm.LicenseAcceptedRadio.Checked then
+  begin
+    Result := CustomMessage('TermsRequired');
+    Exit;
+  end;
   Result := '';
   if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\iSearch')) <> 0 then
   begin
