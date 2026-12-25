@@ -16,9 +16,11 @@ Try **database normalization**. A filename can appear first, followed by passage
 
 ## Watch a real search
 
-[**Watch or download the 2:01 demo (MP4, 122 MiB)**](https://github.com/Kaesar515/iSearch/releases/download/v1.3.0-rc.4/isearch-demo.mp4)
+Press play for a **2:01 demo at normal speed**. The project author searched a folder containing about **30 GB** of material.
 
-The project author recorded an ordinary search session at **normal speed** using a folder with about **30 GB** of material. This shows the author's local build in use. The recording is a separate download alongside the Windows preview. The installer and the recording may show different versions.
+https://github.com/user-attachments/assets/bb4d5e11-90f0-4a3b-8f90-42edd28f2c92
+
+[Download the original recording (MP4, 122 MiB)](https://github.com/Kaesar515/iSearch/releases/download/v1.3.0-rc.4/isearch-demo.mp4) for the clearest text. The preview keeps the original 1918 × 1026 frame size and uses extra compression. The recording shows the author's local build, which may differ from the Windows preview.
 
 ### What was searchable in that folder?
 
